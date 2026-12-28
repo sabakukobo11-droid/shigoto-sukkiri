@@ -1,0 +1,1510 @@
+<!doctype html>
+<html lang="ja" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="google" content="notranslate">
+<meta name="description" content="理不尽な客と上司に、現実では言えないひと言を。溜めに溜めたらビンタで吹っ飛ばす、無料のブラウザゲーム。">
+<meta name="twitter:card" content="player">
+<meta name="twitter:title" content="仕事納めスッキリ">
+<meta name="twitter:description" content="理不尽な客と上司に、現実では言えないひと言を。5つの職場、無料。">
+<meta name="twitter:image" content="https://sabakukobo11-droid.github.io/shigoto-sukkiri/xcard.png">
+<meta name="twitter:player" content="https://sabakukobo11-droid.github.io/shigoto-sukkiri/">
+<meta name="twitter:player:width" content="480">
+<meta name="twitter:player:height" content="720">
+<meta property="og:title" content="仕事納めスッキリ">
+<meta property="og:description" content="理不尽な客と上司に、現実では言えないひと言を。5つの職場、無料。">
+<meta property="og:image" content="https://sabakukobo11-droid.github.io/shigoto-sukkiri/ogp.png">
+<meta property="og:url" content="https://sabakukobo11-droid.github.io/shigoto-sukkiri/">
+<meta property="og:type" content="website">
+
+<title>仕事納めスッキリ</title>
+<style>
+:root{--bg:#fff7ea;--ink:#2b2320;--sub:#7a6a60;--line:#e9dccb;--adult:#3f9a6b;--retort:#3c6fd1;--slap:#e2553f;--oku:#8a49c9;--gold:#f2b632}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:#e9dcc6;color:var(--ink);font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;overscroll-behavior:none}
+#app{position:relative;max-width:440px;height:100%;min-height:100dvh;margin:0 auto;background:var(--bg);overflow:hidden}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+.btn{display:block;width:100%;padding:15px 12px;border-radius:14px;font-size:18px;font-weight:800;background:var(--ink);color:#fff;box-shadow:0 4px 0 #0003}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0003}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.btn:disabled{opacity:.45}
+.small{font-size:13px;color:var(--sub)}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:30px}
+.lnk{background:none;font-size:14px;color:var(--sub);padding:4px 2px}
+
+/* タイトル */
+#title{padding:16px}
+#title .hero{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:6px}
+#title canvas{width:300px;height:190px}
+#title h1{margin:0;font-size:44px;line-height:1.08;letter-spacing:.02em}
+#title .tag{font-size:14px;background:var(--ink);color:#fff;padding:4px 12px;border-radius:99px}
+#title .lead{font-size:16px;line-height:1.7;margin:6px 0 0}
+#title .menu{display:flex;flex-direction:column;gap:10px;padding-bottom:env(safe-area-inset-bottom)}
+
+/* 職場・ステージ選び */
+#jobs,#stages{padding:14px}
+.list{display:flex;flex-direction:column;gap:10px;margin-top:8px;overflow:auto}
+.tile{background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px;text-align:left;box-shadow:0 3px 0 var(--line);display:flex;gap:12px;align-items:center}
+.tile .em{font-size:34px}
+.tile b{font-size:18px;display:block}
+.tile .meta{font-size:12px;color:var(--sub);margin-top:3px}
+.tile.lock{opacity:.5}
+.tile.ask{border-style:dashed;background:#fffdf3}
+.tile .rank{margin-left:auto;font-size:26px;font-weight:900;min-width:30px;text-align:center}
+.rank.S{color:#e2553f}.rank.A{color:#3c6fd1}.rank.B{color:#3f9a6b}
+.dots{letter-spacing:3px;font-size:12px;color:var(--gold)}
+h2.sec{margin:6px 0 2px;font-size:22px}
+
+/* プレイ */
+.hud{padding:8px 12px 6px;background:var(--bg);z-index:3}
+.hud .r1{display:flex;align-items:center;gap:8px;font-size:13px}
+.hud .r1 .jn{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud .r1 .hearts{margin-left:auto;color:var(--slap);font-size:15px;letter-spacing:1px}
+.hud .r2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:5px}
+.meter{display:flex;align-items:center;gap:6px;font-size:12px}
+.meter b{white-space:nowrap}
+.meter .bar{flex:1;height:11px;background:#eadfcd;border-radius:99px;overflow:hidden;position:relative}
+.meter .bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;transition:width .15s}
+#gamBar{background:linear-gradient(90deg,#f6b24d,#e2553f)}
+#strBar{background:linear-gradient(90deg,#8a7bb0,#5b2a86)}
+.meter span{font-weight:800;min-width:34px;text-align:right}
+#gamWrap.max .bar{box-shadow:0 0 0 2px #e2553f88}
+.stage{position:relative;flex:1;min-height:0;touch-action:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bubble{position:absolute;left:12px;right:12px;top:10px;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:12px 14px;font-size:17px;line-height:1.5;font-weight:800;z-index:2;transition:opacity .2s;min-height:56px}
+.bubble .who{position:absolute;top:-11px;left:14px;font-size:12px;background:var(--ink);color:#fff;padding:1px 10px;border-radius:99px}
+.bubble em{font-style:normal;color:var(--slap)}
+.bubble.mine{background:var(--retort);color:#fff;border-color:#1f3f87}
+.bubble.mine .who{background:#1f3f87}
+.bubble.crit{background:var(--retort);color:#fff;border-color:#1f3f87;font-size:19px;transform:rotate(-1.2deg);box-shadow:0 0 0 4px #fff,0 0 0 7px var(--retort)}
+.bubble.fuel{background:#fff1ec;border-color:var(--slap)}
+.bubble.hide{opacity:0}
+.live{position:absolute;z-index:3;left:50%;top:12px;transform:translateX(-50%);font-size:30px;font-weight:900;color:#fff;background:#2b2320;padding:4px 16px;border-radius:12px;display:none;font-variant-numeric:tabular-nums}
+.hint{position:absolute;z-index:2;left:50%;transform:translateX(-50%);bottom:10px;font-size:13px;font-weight:800;color:#fff;background:#2b2320dd;padding:6px 12px;border-radius:99px;pointer-events:none;white-space:nowrap;display:none}
+.controls{padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg);min-height:86px}
+.cmd{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.cb{border-radius:14px;padding:11px 2px;font-size:15px;font-weight:900;color:#fff;box-shadow:0 4px 0 #0003;line-height:1.15;touch-action:manipulation}
+.cb small{display:block;font-size:10px;font-weight:700;opacity:.92;margin-top:3px}
+.cb:active{transform:translateY(3px);box-shadow:0 1px 0 #0003}
+.cb.ret{background:var(--retort)}.cb.end{background:var(--adult)}.cb.slp{background:var(--slap)}.cb.oku{background:var(--oku)}
+.cb:disabled{background:#cfc4b6;box-shadow:none}
+.recv{display:none;width:100%;padding:18px;border-radius:16px;font-size:20px;font-weight:900;background:#2b2320;color:#fff;box-shadow:0 5px 0 #0004;touch-action:manipulation}
+.recv small{display:block;font-size:11px;font-weight:700;opacity:.8}
+.recv:active,.recv.hit{transform:translateY(4px);box-shadow:0 1px 0 #0004}
+.opts{display:none;flex-direction:column;gap:7px}
+.opt{background:#fff;border:2.5px solid var(--retort);border-radius:14px;padding:11px 12px;font-size:15px;font-weight:800;text-align:left;line-height:1.45;color:var(--ink);box-shadow:0 3px 0 #3c6fd155}
+.opt:active{transform:translateY(2px)}
+.opts .back{background:none;color:var(--sub);font-size:13px;padding:2px}
+.waiting{display:none;text-align:center;color:var(--sub);font-size:13px;padding:14px 0}
+
+/* ステージ結果 */
+.result{position:absolute;inset:0;z-index:8;background:#2b2320cc;display:none;align-items:center;justify-content:center;padding:16px}
+.result.on{display:flex}
+.rcard{background:#fff;border-radius:22px;padding:18px 16px;width:100%;text-align:center;box-shadow:0 12px 40px #0006;animation:pop .45s}
+@keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.04)}100%{transform:scale(1)}}
+.rcard .st{font-size:13px;color:var(--sub)}
+.rcard .et{font-size:24px;font-weight:900;margin:6px 0 2px}
+.rcard .new{display:inline-block;font-size:11px;font-weight:900;color:#fff;background:var(--slap);padding:2px 8px;border-radius:99px;vertical-align:middle;margin-left:6px}
+.rcard .tx{font-size:15px;line-height:1.7;margin:8px 0 10px;text-align:left}
+.rcard .row{display:flex;justify-content:center;gap:18px;align-items:flex-end;margin:6px 0 12px}
+.rcard .rk{font-size:58px;font-weight:900;line-height:1}
+.rcard .sc{font-size:13px;color:var(--sub)} .rcard .sc b{display:block;font-size:24px;color:var(--ink)}
+.rcard .btns{display:flex;flex-direction:column;gap:8px}
+.srow{display:flex;gap:8px}.srow .btn{flex:1;font-size:16px;padding-left:6px;padding-right:6px}
+#cardBox{position:fixed;inset:0;z-index:60;background:#2b2320ee;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px}
+#cardBox.on{display:flex}
+#cardBox img{max-width:100%;max-height:62vh;border-radius:10px;box-shadow:0 6px 20px #0006;-webkit-touch-callout:default;user-select:auto}
+#cardBox p{color:#fff;font-size:14px;font-weight:800;text-align:center;margin:0;line-height:1.6}
+#cardBox .row{display:flex;gap:8px;width:100%;max-width:400px}#cardBox .row .btn{flex:1;font-size:15px}
+.rcard .rareline{font-size:13px;font-weight:800;color:#b7651a;margin-bottom:6px}
+
+#rare{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle,#fff6d6 0%,#f2b632cc 55%,#2b2320ee 100%)}
+#rare.on{display:flex}
+#rare .box{position:relative;background:#fff;border-radius:20px;padding:20px 18px;text-align:center;box-shadow:0 10px 40px #0006;animation:pop .5s}
+#rare .lv{display:inline-block;font-size:14px;font-weight:800;color:#fff;background:var(--slap);padding:3px 12px;border-radius:99px}
+#rare .lv.ultra{background:linear-gradient(90deg,#8a49c9,#e2553f,#f2b632)}
+#rare h2{font-size:24px;margin:10px 0 8px}
+#rare p{font-size:16px;line-height:1.7;margin:0 0 14px}
+.ray{position:absolute;inset:-50%;background:repeating-conic-gradient(#fff3 0 8deg,#0000 8deg 20deg);animation:spin 8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* 職場の結末 */
+#jobEnd{padding:16px;overflow:auto}
+.jcard{background:#fff;border:3px solid var(--ink);border-radius:22px;padding:20px 16px;text-align:center;margin-top:8px}
+.jcard .k{font-size:13px;color:var(--sub)}
+.jcard h2{font-size:30px;margin:6px 0}
+.jcard p{font-size:15px;line-height:1.8;text-align:left}
+.jcard .ranks{display:flex;justify-content:center;gap:8px;font-size:22px;font-weight:900;margin:8px 0}
+#coll{padding:14px}
+.ci{background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5}
+.ci.no{color:#b9ab9c}
+.ci span{white-space:nowrap}
+/* v3 追加 */
+.hud .r1 .turn{font-weight:900;font-size:13px;background:var(--ink);color:#fff;padding:1px 8px;border-radius:99px;white-space:nowrap}
+.hud .r1 .help{background:#fff;border:2px solid var(--line);border-radius:99px;width:24px;height:24px;font-weight:900;font-size:13px;padding:0;flex:none}
+.opp{display:flex;align-items:center;gap:6px;font-size:12px;margin-top:5px}
+.opp b{white-space:nowrap}
+.opp .bar{flex:1;height:14px;background:#eadfcd;border-radius:99px;overflow:hidden;position:relative}
+.opp .bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#e2553f,#f08a4b);border-radius:99px;transition:width .35s}
+.opp .bar u{position:absolute;left:0;top:0;bottom:0;background:#f2b632;border-radius:99px;transition:width .9s .25s;text-decoration:none}
+.opp span{font-weight:800;min-width:58px;text-align:right;font-variant-numeric:tabular-nums}
+.opp.rage .bar{box-shadow:0 0 0 2px #e2553f}
+.opp .st{font-size:11px;font-weight:900;color:#fff;background:#e2553f;padding:0 6px;border-radius:99px;display:none}
+.opp.rage .st.r,.opp.hiru .st.h{display:inline}
+.opp .st.h{background:#3c6fd1}
+.opt{position:relative}
+.opt .k{display:none}
+.rcard .bd{font-size:12px;color:var(--sub);margin:-4px 0 10px}
+.rcard .bd b{color:var(--ink)}
+.rcard .nx{font-size:12px;color:#b7651a;font-weight:800;margin:-6px 0 10px}
+#help{position:absolute;inset:0;z-index:30;background:#2b2320dd;display:none;align-items:center;justify-content:center;padding:16px}
+#help.on{display:flex}
+#help .hc{background:#fff;border-radius:20px;padding:18px 16px;width:100%;animation:pop .35s}
+#help .pg{font-size:12px;color:var(--sub);text-align:center}
+#help h3{margin:4px 0 10px;font-size:22px;text-align:center}
+#help .bd2{font-size:15px;line-height:1.7}
+#help .bd2 ul{padding-left:1.1em;margin:6px 0}
+#help .bd2 li{margin:3px 0}
+#help .tg{display:inline-block;font-size:12px;font-weight:900;color:#fff;padding:0 7px;border-radius:99px;margin-right:4px}
+#help .demo{height:92px;margin:6px 0 10px;border-radius:12px;background:#f6ead7;position:relative;overflow:hidden}
+#help canvas{width:100%;height:92px;display:block}
+#help .nav{display:flex;gap:8px;margin-top:12px}
+@media (max-height:700px){#title canvas{width:220px;height:139px}#title h1{font-size:36px}#title .lead{font-size:14px;margin:2px 0 0}#title .menu{gap:7px}#title .menu .btn{padding-top:10px;padding-bottom:10px}}
+#rot{display:none;position:fixed;inset:0;z-index:99;background:#2b2320;color:#fff;font-weight:900;font-size:18px;align-items:center;justify-content:center;text-align:center;line-height:1.7}
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){#rot{display:flex}}
+#help .hrow{display:flex;gap:10px;align-items:center;margin:8px 0;font-size:14px;line-height:1.45}
+#help .hrow canvas{width:92px;height:58px;flex:none;border-radius:10px}
+.tip{position:absolute;z-index:4;left:4%;right:4%;bottom:12px;margin:0 auto;width:fit-content;font-size:13px;font-weight:800;line-height:1.45;color:#2b2320;background:#fffdf3;border:2px solid #2b2320;padding:6px 12px;border-radius:12px;pointer-events:none;display:none;box-shadow:0 3px 0 #2b232033;animation:pop .3s}
+.tip b{color:#e2553f}
+</style>
+</head>
+<body>
+<div id="rot">📱<br>スマホを縦にして<br>遊んでください</div>
+<div id="app">
+
+<section id="title" class="screen on">
+  <div class="top"><span class="small">砂漠工房</span><button class="lnk" data-act="sound" id="sndBtn">🔊 音あり</button></div>
+  <div class="hero">
+    <span class="tag">2026年 仕事納め</span>
+    <canvas id="titleCv" width="600" height="380"></canvas>
+    <h1>仕事納め<br>スッキリ</h1>
+    <p class="lead">現実では言えないひと言と、<br>溜めに溜めた一撃を。</p>
+  </div>
+  <div class="menu">
+    <button class="btn" data-act="jobs">はじめる</button>
+    <button class="btn ghost" data-act="help">あそびかた</button>
+    <button class="btn ghost" data-act="coll">結末コレクション <span id="collCount"></span></button>
+  </div>
+</section>
+
+<section id="jobs" class="screen">
+  <div class="top"><button class="lnk" data-act="title">← もどる</button><span class="small">職場をえらぶ</span></div>
+  <div class="list" id="jobList"></div>
+</section>
+
+<section id="stages" class="screen">
+  <div class="top"><button class="lnk" data-act="jobs">← もどる</button><span class="small" id="stHead"></span></div>
+  <h2 class="sec" id="stJob"></h2>
+  <p class="small" style="margin:0;line-height:1.6">1件＝6ターン。相手のメンタルを0にすれば完全論破。5件続けると職場の結末が決まります。ビンタすると立場（♥）が1つ減ります。奥の手は職場で1回だけ。</p>
+  <div class="list" id="stageList"></div>
+  <button class="btn" style="margin-top:12px" id="runBtn">この職場で働く（1件目から）</button>
+</section>
+
+<section id="play" class="screen">
+  <div class="hud">
+    <div class="r1"><span class="jn" id="hudJob"></span><span class="turn" id="hudTurn"></span><span class="hearts" id="hearts"></span><button class="help" data-act="help">？</button></div>
+    <div class="opp" id="oppWrap"><b id="oppName"></b><span class="st r">逆ギレ</span><span class="st h">ひるみ</span><div class="bar"><u id="oppLag"></u><i id="oppBar"></i></div><span id="oppNum"></span></div>
+    <div class="r2">
+      <div class="meter" id="gamWrap"><b>我慢</b><div class="bar"><i id="gamBar"></i></div><span id="gamNum">×1</span></div>
+      <div class="meter"><b>ストレス</b><div class="bar"><i id="strBar"></i></div><span id="sukNum"></span></div>
+    </div>
+  </div>
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <div class="bubble hide" id="bubble"><span class="who" id="who"></span><span id="say"></span></div>
+    <div class="live" id="live"></div>
+    <div class="hint" id="hint"></div>
+    <div class="tip" id="tip"></div>
+    <div class="result" id="result"><div class="rcard">
+      <div class="st" id="rSt"></div>
+      <div class="et" id="rEt"></div>
+      <div class="tx" id="rTx"></div>
+      <div class="rareline" id="rRare"></div>
+      <div class="row"><div class="sc">スッキリ<b id="rSc"></b></div><div class="rk" id="rRk"></div><div class="sc">見た結末<b id="rEn"></b></div></div>
+      <div class="bd" id="rBd"></div>
+      <div class="nx" id="rNx"></div>
+      <div class="btns"><button class="btn" id="rNext">つぎへ</button><button class="btn ghost" id="rRetry">もう一度この件</button><div class="srow"><button class="btn" style="background:#111" data-act="shareImg">画像で投稿</button><button class="btn ghost" data-act="share">文字で投稿</button></div></div>
+    </div></div>
+  </div>
+  <div class="controls">
+    <div class="cmd" id="cmd">
+      <button class="cb ret" data-c="ret">言い返す<small id="retSub">4つから選ぶ</small></button>
+      <button class="cb end" data-c="end">耐える<small id="endSub">我慢を残す</small></button>
+      <button class="cb slp" data-c="slp">ビンタ<small>→にスワイプ</small></button>
+      <button class="cb oku" data-c="oku" id="okuBtn">奥の手<small id="okuSub">1回</small></button>
+    </div>
+    <button class="recv" id="recv">受ける<small>言葉が輪に重なった瞬間に押す（PCはスペース）</small></button>
+    <div class="opts" id="opts"></div>
+    <div class="waiting" id="waiting">……</div>
+  </div>
+</section>
+
+<div id="rare"><div class="ray"></div><div class="box">
+  <span class="lv" id="rareLv">珍事発生</span><h2 id="rareTitle"></h2><p id="rareText"></p>
+  <button class="btn" data-act="rareClose">すごい</button>
+</div></div>
+
+<div id="cardBox"><img id="cardImg" alt="結果の画像"><p>画像を長押しで保存して、<br>X の投稿に添付してください</p>
+  <div class="row"><a class="btn" id="cardDl" download="shigoto-sukkiri.png" style="text-align:center;text-decoration:none;background:#f2b632;color:#2b2320">保存する</a><button class="btn ghost" id="cardText">X を開く</button></div>
+  <button class="lnk" data-act="cardClose" style="color:#fff">とじる</button></div>
+<div id="help"><div class="hc">
+  <div class="pg" id="hPg"></div>
+  <h3 id="hTitle"></h3>
+  <div class="bd2" id="hBody"></div>
+  <div class="nav"><button class="btn ghost" id="hPrev" style="flex:1">もどる</button><button class="btn" id="hNext" style="flex:2">つぎへ</button></div>
+</div></div>
+
+<section id="jobEnd" class="screen">
+  <div class="jcard">
+    <div class="k" id="jeJob"></div>
+    <div class="k" style="margin-top:4px">職場の結末</div>
+    <h2 id="jeTitle"></h2>
+    <div class="ranks" id="jeRanks"></div>
+    <p id="jeText"></p>
+    <div class="k">#仕事納めスッキリ　砂漠工房</div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:9px;margin-top:12px">
+    <div class="srow"><button class="btn" style="background:#111" data-act="shareJobImg">結末を画像で投稿</button><button class="btn ghost" data-act="shareJob">文字で投稿</button></div>
+    <button class="btn" data-act="jobs">ほかの職場へ</button>
+    <button class="btn ghost" data-act="coll">結末コレクション</button>
+  </div>
+  <p class="small" style="text-align:center">この作品はフィクションです。実在の人物・団体とは関係ありません。<br>現実では、ビンタは絶対にしないでください。</p>
+</section>
+
+<section id="coll" class="screen">
+  <div class="top"><button class="lnk" data-act="back">← もどる</button><span class="small" id="collHead"></span></div>
+  <div class="list" id="collList"></div>
+</section>
+</div>
+
+<script>
+"use strict";
+const GAME_URL="https://sabakukobo11-droid.github.io/shigoto-sukkiri/", TAG="仕事納めスッキリ";
+/* =====================================================================
+   数値（design/数値設計.md v3 と同じ。変えるときは sim3.py で確かめてから）
+   ===================================================================== */
+const C={turns:6, barbs:[2,2,3,3,4,4], justWin:.11, goodWin:.26, justG:12, goodG:6, missG:0, missS:10,
+  dmg:{kyu:38,kare:30,hin:24,yuto:5}, rage:{kyu:0,kare:.4,hin:.15,yuto:0}, heal:{kare:12,hin:6}, combo:.25,
+  oku:50, rj:3, rg:1, ronpa:20, early:15, kyub:10, calm:40, distK:.5, distCap:180, pech:12, ceo:.05, rankS:75, rankA:15, maxB:25};
+const KIND={kyu:{name:"急所",col:"#3c6fd1"},kare:{name:"苛烈",col:"#e2553f"},hin:{name:"皮肉",col:"#8a49c9"},yuto:{name:"優等生",col:"#7a6a60"}};
+/* =====================================================================
+   中身
+   lines は6ターン分。【】は飛んでくる言葉（飛ぶ数は C.barbs）
+   o: kyu=急所（場面の手がかりを突く） kare=苛烈 hin=皮肉 yuto=優等生（現実の無難な対応）
+   props: 場面の手がかり。kind: wall(壁) / hand(相手の手) / mehand(自分の手) / hang(天井) / desk(台の上)
+   ===================================================================== */
+const ROLES={
+ cust:{col:"#e0603f",item:"basket",rage:["はあ!? 何その口のきき方！","客に向かって何よ!!","今なんて言った!?"],rageW:["はあ!?","なによ!","ちょっと!"],
+   hiru:["な、なによ……","うっ……","そ、それは……"],hit:["ぐっ……","な……っ","くっ……"],leave:["お、覚えてなさいよ〜！","も、もう来ないんだから〜！","きょ、今日は用事があるのよ！","か、帰って寝るわ！","べ、別に悔しくないんだから！","ちょ、ちょっと急用を思い出したわ！"],yuto:["で？","それで？","聞いてないわよ！"],endure:["聞いてるの!?","黙ってないで何とか言いなさいよ！"]},
+ caller:{col:"#c0603a",item:"phone",rage:["はあ!? 何その言い方！","客に向かって何その口のきき方!?","録音してるからね!?"],rageW:["はあ!?","おい!","録音!"],
+   hiru:["え、あ……","……そ、それは……","うっ……"],hit:["ぐっ……","な……っ","……っ"],leave:["お、覚えてなさい！（ガチャッ）","も、もういい！（ガチャッ）","ちょっと電波が……（ツー、ツー）","あ、キャッチが入ったわ！（プツッ）","い、いまから出かけるの！（ガチャン）"],yuto:["で？","それで？","マニュアル読んでるだけでしょ！"],endure:["もしもし!? 聞いてる!?","ちょっと、黙ってないで何とか言いなさいよ！"]},
+ drunk:{col:"#d0483f",item:"mug",rage:["なんだとコラァ！","客に向かって何だぁ!?","酔ってねえよ!!"],rageW:["あぁ!?","コラ!","ヒック!"],
+   hiru:["……ヒック。","お、おう……","……あれ？"],hit:["うぐっ……","ぐえ……","ヒッ……"],leave:["き、今日はこのへんにしといてやる〜！","つ、次の店行くぞ〜！","お勘定〜！（逃げ足は速い）"],yuto:["わかればいいんだよ〜","おう、それでいい","ヒック"],endure:["聞いてんのかぁ!?","黙ってんじゃねえ！"]},
+ senior:{col:"#8b4f86",item:null,rage:["……ちょっと、今の何？","先輩に向かってその言い方？","はあ？ 生意気。"],rageW:["は?","ちょっと!","生意気!"],
+   hiru:["……え。","そ、それは……","……ふん。"],hit:["……っ","な……","うっ……"],leave:["き、今日は早く帰らないといけないの！","わ、私は忙しいから！","……給湯室行ってくる。"],yuto:["分かればいいのよ。","最初からそう言えば？","はいはい。"],endure:["聞いてる？","返事は？"]},
+ custm:{col:"#c46a2e",item:"basket",rage:["はあ!? なんだその口のきき方は！","客に向かってなんだ!!","今なんて言った!?"],rageW:["はあ!?","なんだと!","おい!"],
+   hiru:["な、なんだよ……","うっ……","そ、それは……"],hit:["ぐっ……","な……っ","くっ……"],leave:["お、覚えてろよ〜！","も、もう来ねえからな！","きょ、今日は用事があるんだ！","か、帰って寝る！","ちょ、ちょっと急用を思い出した！"],yuto:["で？","それで？","聞いてないぞ！"],endure:["聞いてるのか!?","黙ってないで何とか言え！"]},
+ callerm:{col:"#a65a3a",item:"phone",rage:["はあ!? なんだその言い方！","客に向かってなんだその口は!?","録音してるからな!?"],rageW:["はあ!?","おい!","録音!"],
+   hiru:["え、あ……","……そ、それは……","うっ……"],hit:["ぐっ……","な……っ","……っ"],leave:["お、覚えてろ！（ガチャッ）","も、もういい！（ガチャッ）","ちょっと電波が……（ツー、ツー）","あ、キャッチが入った！（プツッ）"],yuto:["で？","それで？","マニュアル読んでるだけだろ！"],endure:["もしもし!? 聞いてるのか!?","黙ってないで何とか言え！"]},
+ boss:{col:"#4a4f7a",item:"tie",rage:["上司に向かって何だその態度は！","……査定、覚えておけよ？","口答えする気か！"],rageW:["なんだと!","査定!","生意気!"],
+   hiru:["……む。","そ、それはだな……","……コホン。"],hit:["ぐぬ……","う……","……っ"],leave:["き、今日はこのくらいにしておいてやる……！","か、会議があるから！","……ちょっと電話してくる。"],yuto:["うんうん。じゃ、よろしく。","わかればいいんだよ。","で、いつやるの？"],endure:["聞いてる？","返事は？"]}};
+const JOBS=[
+{id:"super",name:"スーパー",em:"🛒",ready:true,
+ scene:{banner:"年末大売り出し",furn:"shelf",counter:"register",by:"店内放送"},
+ me:{col:"#2c3e66",apron:"#3f9a6b"},
+ oku:{name:"全館放送",say:"ピンポンパンポーン♪ ただいまの{who}のご主張を、全館にお伝えします……",text:"ピンポンパンポーン♪「ただいまの{who}のご主張を、全館にお伝えします」。店じゅうの視線が集まり、{who}は真っ赤になって逃げ出した。",short:"{who}の言い分を全館放送"},
+ zones:[{from:-99,to:12,name:"レジ前",pal:["#e9b4a0","#f6d58a","#a9c9e0","#d8c8f0"]},{from:12,to:38,name:"青果売り場",pal:["#7cb85b","#e0603f","#f2b632","#a9cf6a"]},{from:38,to:46,name:"値引きワゴン",rare:"wagon",box:{text:"半額",col:"#f2b632",tc:"#e2553f"}},{from:46,to:95,name:"鮮魚売り場"},{from:95,to:110,name:"出口"},{from:110,to:180,name:"駐車場"},{from:180,to:300,name:"となり町"},{from:300,to:450,name:"海"},{from:450,to:1e9,name:"空の向こう",rare:"star"}],
+ endings:{
+  promo:{title:"店長に昇進",text:"どんな理不尽も受けとめ続けたあなたは、春から店長になった。最初にしたのは、人を2人増やすことだった。"},
+  ronpa:{title:"伝説の論客",text:"「あのレジの人に言い返されたら終わり」。常連のあいだでそう噂され、理不尽なお客は自然と減っていった。"},
+  slap:{title:"右手の伝説",text:"レジ横に「当店のスタッフは強いです」と貼り紙が出た。なぜか売上が伸びた。"},
+  mix:{title:"頼れる先輩",text:"耐えるときは耐え、言うときは言う。新人はみんな、あなたのレジに並びたがった。"},
+  quit:{title:"華麗なる退職",text:"もう失うものはない。仕事納めのいちばん忙しい時間に、退職届をレジに置いて店を出た。背中に拍手が鳴りやまなかった。"}},
+ stages:[
+ {id:"s1",title:"先週のチラシ",w:"お客",c:"cust",M0:120,
+  props:[{kind:"hand",text:"特売 卵98円\n12/14〜12/16"},{kind:"wall",x:-3.6,text:"12月27日\n（日）",style:"cal"},{kind:"wall",x:0.5,t:2,text:"祝 グランドオープン\n12月1日",style:"award"}],
+  lines:[
+   {t:"ちょっと！ この【チラシ】見なさいよ！ 卵が【98円】でしょ！",o:{
+     kyu:"そのチラシ、日付のところまで読みました？",kare:"98円？ そのチラシ、もう期限切れですよ。",hin:"チラシ、大事に持ち歩いてらっしゃるんですね。",yuto:"確認いたしますので、少々お待ちください。"}},
+   {t:"なのにレジは【128円】！ これって【詐欺】でしょ！",o:{
+     kyu:"特売は16日まで。今日が何日か、分かります？",kare:"詐欺って言うなら、まず値札をよく見てください。",hin:"30円で人を詐欺師にできるなんて、お安いですね。",yuto:"ご期待に沿えず、申し訳ございません。"}},
+   {t:"私はね、この店に【20年】通ってる【常連】なの！ 【店長】とも知り合いよ！",o:{
+     kyu:"20年？ この店、まだ1か月も経ってませんけど。",kare:"20年通って、日付の読み方は覚えなかったんですね。",hin:"20年も。じゃあ先週の特売が終わったことも、ご存じですよね。",yuto:"いつもご利用いただき、ありがとうございます。"}},
+   {t:"【常連】に向かって、その【態度】は何よ！ 【土下座】しなさい！",o:{
+     kyu:"土下座の前に、入口のオープン日を指さし確認していただけます？",kare:"土下座させたいなら、まずご自分の頭を下げる練習をどうぞ。",hin:"土下座って、30円で買えるんですね。",yuto:"ご不快な思いをおかけし、申し訳ございません。"}},
+   {t:"【店長】呼んで！ いや【本社】よ！ 【訴える】から！ 【覚悟】しなさい！",o:{
+     kyu:"どうぞ。証拠はそのチラシですね。期限切れの。",kare:"本社も大笑いすると思いますよ。",hin:"卵1パックで裁判なんて、歴史に残りますね。",yuto:"担当の者に確認してまいります。"}},
+   {t:"もう【二度と】【来ない】！ 【SNS】に【書いてやる】！",o:{
+     kyu:"ぜひ書いてください。チラシの日付も、写真で。",kare:"ありがとうございます。それが一番のサービスです。",hin:"投稿、楽しみにしてます。いいね押しますね。",yuto:"またのご来店を、お待ちしております。"}}],
+  end:{ronpa:"{who}はチラシの日付を二度見して、そっと財布をしまった。",calm:"差額をお詫びし続けた。{who}は「次から気をつけなさいよ」と言って帰っていった。",slap:"{who}はチラシと一緒に、{dist}m先の{zone}まで飛んでいった。"}},
+ {id:"s2",title:"半額シール",w:"お客",c:"cust",M0:135,
+  props:[{kind:"wall",x:-3.4,text:"18:40",style:"clock"},{kind:"wall",x:0.5,text:"値引きシールは\n19:00から"},{kind:"mehand",text:"3割引"},{kind:"hand",t:2,text:"会員証\n有効期限 2025.11"}],
+  lines:[
+   {t:"まだ【貼らないの】？ 【半額シール】！",o:{
+     kyu:"後ろの貼り紙と時計、両方見てから言ってください。",kare:"ハイエナみたいに張りつかないでもらえます？",hin:"半額シールは20時からなんです。ごゆっくりどうぞ。",yuto:"値引きは19時からとなっております。"}},
+   {t:"こっちは【30分】も【待ってる】の！ 早く！",o:{
+     kyu:"時計は正直です。あと20分。",kare:"時計が止まってるのは、あなたの頭のほうでは？",hin:"その根気、ほかのことに使えばいいのに。",yuto:"お待たせして申し訳ございません。"}},
+   {t:"私は【会員】なのよ！ 【先に】貼るのが【当然】でしょ！",o:{
+     kyu:"その会員証の日付、今年のじゃないですよね？",kare:"会員でも、時間はみなさんと同じだけ進みます。",hin:"会員様限定で、待ち時間も2倍にしておきますね。",yuto:"会員様、いつもありがとうございます。"}},
+   {t:"【会員】をなめてるの!? 【本部】に【電話】するわよ！",o:{
+     kyu:"どうぞ。本部に電話するなら、会員証の更新も一緒に。",kare:"どうぞ。「30分シールを待ってます」って、胸を張って言えるなら。",hin:"本部の電話番号、大きく書いてお渡ししましょうか？",yuto:"ご意見は、本部にもお伝えいたします。"}},
+   {t:"その手の【シール】！ 【貼れば】いいでしょ、【今】！ 【早く】！",o:{
+     kyu:"これ、よく見てください。お求めの「半額」じゃないです。",kare:"貼った瞬間に奪う気ですよね。見え見えです。",hin:"このシール、あなたにだけは貼りません。",yuto:"時間になりましたら、すぐにお貼りいたします。"}},
+   {t:"【店長】に【言いつけて】【クビ】にしてやる！ 【覚えてなさい】！",o:{
+     kyu:"どうぞ。「19時前に貼れと迫りました」と、正直に。",kare:"クビになったら、あなたの顔を見なくて済みますね。",hin:"覚えておきます。「半額の人」として。",yuto:"貴重なご意見、ありがとうございます。"}}],
+  end:{ronpa:"{who}は3割引のシールを見つめ、静かに19時を待つことにした。",calm:"19時ちょうどにシールを貼った。{who}はものすごい速さで全部取っていった。",slap:"{who}は値引きシールを撒き散らしながら、{dist}m先の{zone}へ消えた。"}},
+ {id:"s3",title:"人を増やさない店長",w:"店長",c:"boss",M0:150,
+  props:[{kind:"wall",x:-3.6,text:"年末シフト\n店長：休休休休",style:"paper"},{kind:"wall",x:0.5,text:"店長専用\nマッサージチェア"},{kind:"wall",x:-3.0,y:1.5,t:2,text:"社長賞 店長殿\n人件費 30%削減",style:"award"}],
+  lines:[
+   {t:"人？ 【増やさない】よ。【人件費】がね。",o:{
+     kyu:"人件費がないなら、あの椅子はどこのお金で？",kare:"人件費を削る前に、ご自分を削ったらどうです？",hin:"さすが店長。昨日も新しい車でしたね。",yuto:"承知しました。工夫して回してみます。"}},
+   {t:"君がもっと【動けば】いい。【若い】んだし。",o:{
+     kyu:"体力なら、年末ずっと休む人のほうが余ってますよね。",kare:"若さは時給に入ってません。",hin:"店長、毎日いちばん遅くまで残ってらっしゃいますもんね。",yuto:"はい、がんばります。"}},
+   {t:"私だって【大変】なんだよ。【上】からの【プレッシャー】がね。",o:{
+     kyu:"大変なわりに、壁の賞状はずいぶん立派ですね。",kare:"大変なのは、プレッシャーを全部下に流してるからでは？",hin:"マッサージチェアがあれば、プレッシャーも平気ですね。",yuto:"店長も大変ですよね。お疲れさまです。"}},
+   {t:"君たちの【ため】に、私が【我慢】して【いる】んだ！",o:{
+     kyu:"その我慢、賞金はおいくらでした？",kare:"我慢してるのは、毎日こっちです。",hin:"その我慢、ぜひ時給で払ってください。",yuto:"ありがとうございます。私たちもがんばります。"}},
+   {t:"年末は【休みなし】ね。【みんな】【そう】だから。【決定】。",o:{
+     kyu:"その「みんな」、シフト表のいちばん上の人も入ってます？",kare:"みんなって誰です？ 名前、全部言ってください。",hin:"「みんな」って便利な言葉ですね。責任が消えるので。",yuto:"家族と相談してみます。"}},
+   {t:"【文句】あるなら【辞めて】も【いい】んだよ？ 【代わり】はいるから。",o:{
+     kyu:"代わりがいるなら、なんで人を増やせないんです？",kare:"じゃあ代わりの人、今すぐここに連れてきてください。",hin:"代わりがいるのは、店長のほうかもしれませんよ。",yuto:"辞めるつもりはありません。よろしくお願いします。"}}],
+  end:{ronpa:"店長は賞状をそっと壁から外し、黙って品出しを始めた。翌週、アルバイトが2人増えた。",calm:"「はい」と言い続けた。店長は満足して、マッサージチェアに沈んでいった。",slap:"店長はマッサージチェアごと、{dist}m先の{zone}まで飛んでいった。"}},
+ {id:"s4",title:"袋いる？いらない？",w:"お客",c:"cust",M0:150,
+  props:[{kind:"hand",text:"マイバッグ"},{kind:"wall",x:-3.4,text:"レシート（控え）\nレジ袋 0枚",style:"paper"},{kind:"wall",x:0.5,t:2,text:"レジ袋は有料です\n2020年7月から"}],
+  lines:[
+   {t:"袋【いらない】って【言った】でしょ！",o:{
+     kyu:"お客様の手元、よーく見てください。",kare:"言ったことを覚えてないの、そちらですよね？",hin:"控えでは0枚ですが、気持ちだけ3枚お入れしておきました。",yuto:"失礼いたしました。お入れした袋はお下げします。"}},
+   {t:"【エコ】の【時代】でしょ！ まったく！",o:{
+     kyu:"後ろの控え、数字を読み上げましょうか？",kare:"エコを語るなら、まず声の量を省エネしてください。",hin:"地球のことは考えるのに、レジの人間のことは考えないんですね。",yuto:"おっしゃるとおりです。気をつけます。"}},
+   {t:"【前の店員】は、【袋】【タダ】でくれたわよ！",o:{
+     kyu:"その「前」って、5年以上前の話ですよね？",kare:"じゃあ、その店員さんがいた時代に帰ってください。",hin:"前の店員さん、いい人だったんですね。私とちがって。",yuto:"担当によって対応が違い、申し訳ございません。"}},
+   {t:"あんた【融通】が【きかない】【わね】！",o:{
+     kyu:"融通なら、もう利いてます。袋はその手に。",kare:"融通がきかないのは、5年前で止まってる頭のほうでは？",hin:"融通、5円でお売りしましょうか？",yuto:"ご要望にお応えできず、申し訳ございません。"}},
+   {t:"……あ、やっぱり【袋】【いる】。【早く】して。【ほら】！",o:{
+     kyu:"さっきの「エコの時代」、もう終わったんですか？",kare:"どっちなんですか。3秒で決めてください。",hin:"気持ちの切り替え、お早いんですね。",yuto:"かしこまりました。少々お待ちください。"}},
+   {t:"5円も【取るの】!? 【サービス】でしょ、【そんなの】【常識】！",o:{
+     kyu:"タダの袋なら、もう持ってらっしゃいますよね。",kare:"常識を語る人ほど、常識がないんですよね。",hin:"5円で揉めるこのお時間、時給にするといくらでしょうね。",yuto:"規則でして、ご理解いただけますと幸いです。"}}],
+  end:{ronpa:"{who}は自分のマイバッグを見つめ、5円を払って袋を1枚だけ買った。",calm:"袋のことでお詫びし続けた。{who}は最後に袋を3枚もらって帰っていった。",slap:"{who}はマイバッグに包まれて、{dist}m先の{zone}へ飛んでいった。"}},
+ {id:"s5",title:"これどこ？",w:"お客",c:"custm",M0:165,
+  props:[{kind:"hang",x:1.2,text:"調味料"},{kind:"hand",text:"しょうゆ\nみりん"},{kind:"wall",x:-3.4,text:"店内\n案内図",style:"map"}],
+  lines:[
+   {t:"おい、【しょうゆ】どこだ？ あと【みりん】。",o:{
+     kyu:"ちょっとだけ、上を見てもらえます？",kare:"その案内図、飾りじゃないですよ？",hin:"しょうゆなら、となりのお店のほうが安いですよ。",yuto:"ご案内いたします。こちらへどうぞ。"}},
+   {t:"じゃあ【これ】は？ それと、【あっち】のは？",o:{
+     kyu:"探し物、もう全部その手の中にありますよ。",kare:"質問の前に、少しは自分で探してください。",hin:"お客様、店員を検索エンジンだと思ってます？",yuto:"順番にご案内いたしますね。"}},
+   {t:"【お客様】は【神様】だろ！ 【案内】しろよ！",o:{
+     kyu:"神様なら、真上の看板くらい見えますよね。",kare:"神様を名乗るなら、まず自分で探してください。",hin:"神様なのに、しょうゆの場所はご存じないんですね。",yuto:"かしこまりました。ご案内いたします。"}},
+   {t:"あんた【店員】だろ！ 【全部】【覚えて】ないのか!?",o:{
+     kyu:"全部覚えてるのは、入口のあの図です。",kare:"覚えてますよ。あなたが同じ質問を何回したかも。",hin:"全部覚えてたら、ここで働いてません。",yuto:"勉強不足で申し訳ございません。"}},
+   {t:"（20回目）【あれ】は？ おい【ってば】！ 【聞いてる】のか!? 【おい】！",o:{
+     kyu:"その20個の答え、入口の壁に全部貼ってあります。",kare:"聞いてます。20回目なので、お顔はもう覚えました。",hin:"そろそろ案内料をいただきたいくらいです。",yuto:"はい、お伺いしております。"}},
+   {t:"【もういい】！ 【あんた】【使えない】！ 【他の人】呼べ！",o:{
+     kyu:"ほかの者を呼んでも、入口のあれを指さすだけですよ。",kare:"どうぞ。使えない人間に20回質問したの、あなたです。",hin:"お役に立てず残念です。看板はずっとお役に立ってますけど。",yuto:"ただいま、別の者をお呼びいたします。"}}],
+  end:{ronpa:"{who}は案内図を手に、自分の力で売り場を回りはじめた。少したくましくなった。",calm:"20か所すべて案内した。{who}は何も買わずに帰っていった。",slap:"{who}は店内を一周してから、{dist}m先の{zone}まで飛んでいった。"}}
+ ]},
+{id:"conbini",name:"コンビニ",em:"🏪",ready:true,
+ scene:{wall:"#eef3f6",band:"#d7e3ea",banner:"年末年始も休まず営業",bannerCol:"#3c6fd1",furn:"shelf",counter:"register",by:"店内モニター",exit:"自動ドア",floor:"#e3e6e8",floorLine:"#d0d4d8"},
+ me:{col:"#2c3e66",apron:"#3c6fd1"},
+ oku:{name:"防犯カメラ",say:"店内モニターに切り替えます。ただいまの{who}のご様子を、大きく映してまいります……",text:"店内モニターに{who}の一部始終が大写しになった。並んでいたお客さん全員に見守られ、{who}はフードをかぶって出ていった。",short:"{who}の一部始終を店内モニターに"},
+ zones:[{from:-99,to:12,name:"レジ前",pal:["#f6d58a","#e9b4a0","#a9c9e0","#f19b9b"]},{from:12,to:38,name:"雑誌コーナー",pal:["#e47c7c","#6fa8d9","#f2b632","#d8c8f0"]},{from:38,to:46,name:"おでん",rare:"oden",box:{text:"おでん",col:"#c9971a"}},{from:46,to:95,name:"ドリンク棚",pal:["#7cb85b","#6fa8d9","#e0603f","#f2b632"]},{from:95,to:110,name:"自動ドア"},{from:110,to:180,name:"駐車場"},{from:180,to:300,name:"となり町"},{from:300,to:450,name:"海"},{from:450,to:1e9,name:"空の向こう",rare:"star"}],
+ endings:{
+  promo:{title:"店長に昇進",text:"どんな夜もレジを守ったあなたは、春から店長になった。最初にしたのは、夜勤を2人にすることだった。"},
+  ronpa:{title:"深夜の論客",text:"「あの店員に口で勝てる客はいない」。深夜の常連のあいだで伝説になり、店はすっかり静かになった。"},
+  slap:{title:"深夜の右手",text:"自動ドアに「当店の店員は強いです」と貼り紙が出た。深夜の売上が、なぜか伸びた。"},
+  mix:{title:"頼れる夜勤リーダー",text:"耐えるときは耐え、言うときは言う。新人はみんな、あなたと同じシフトに入りたがった。"},
+  quit:{title:"華麗なる退職",text:"制服をきれいにたたんでレジに置き、自動ドアを出た。いつもの入店音が、門出の音楽に聞こえた。"}},
+ stages:[
+ {id:"c1",title:"冷たいお弁当",w:"お客",c:"cust",M0:120,
+  props:[{kind:"hand",text:"冷やし中華"},{kind:"wall",x:-3.4,text:"12月28日\n（月）",style:"cal"},{kind:"desk",t:2,text:"レシート\n温め：不要"}],
+  lines:[
+   {t:"ちょっと！ この【お弁当】、【冷たい】じゃない！ 【どうなってるの】！",o:{
+     kyu:"お持ちの商品名、声に出して読んでいただけます？",kare:"冷たいのが嫌なら、冷蔵の棚から取らないでください。",hin:"そのカゴの中身、全部冷たいものに見えますけど。",yuto:"大変失礼いたしました。"}},
+   {t:"【温めますか】って【聞かなかった】でしょ！ 【気が利かない】！",o:{
+     kyu:"その麺、温めたら別の料理になりますけど。",kare:"聞きました。スマホを見ながら「いい」っておっしゃいました。",hin:"気が利かなくてすみません。冷たいものを冷たいままお渡ししてしまって。",yuto:"次からは必ずお声がけいたします。"}},
+   {t:"私は【毎朝】この店で【買ってる】の！ 【オーナー】にも【言う】わよ！",o:{
+     kyu:"レシートに「温め：不要」とあります。おっしゃったとおりに。",kare:"毎朝来ていて、まだ棚の場所を覚えてないんですか？",hin:"毎朝のレシート、ためておいてください。いつか役に立ちます。",yuto:"いつもご利用ありがとうございます。"}},
+   {t:"【言った】【言わない】の話じゃないの！ 【誠意】を見せなさい、【誠意】を！",o:{
+     kyu:"言った言わないなら、そのレシートが言ってます。",kare:"誠意は、まずご自分のレシートを読むところから。",hin:"誠意を込めて、もう一度よく冷やしておきますね。",yuto:"誠に申し訳ございません。"}},
+   {t:"もう【いい】！ 【タダ】にしなさい！ 【当然】でしょ！ 【早く】！",o:{
+     kyu:"商品名に「冷やし」と書いてあるもので、タダは無理です。",kare:"タダにするなら、その容器の値札をはがしてから言ってください。",hin:"では、お気持ちだけ温めておきます。",yuto:"返金はいたしかねます。申し訳ございません。"}},
+   {t:"【ネット】に【書く】から！ 【店の名前】も【出す】からね！ 【覚えてなさい】！",o:{
+     kyu:"どうぞ。「冷やし中華が冷たかった」で。写真つきで。",kare:"どうぞ。読んだ人がみんな笑ってくれます。",hin:"写真つきでどうぞ。お店の看板、きれいに写りますよ。",yuto:"ご意見として承ります。"}}],
+  end:{ronpa:"{who}は容器のラベルを読み直し、黙ってお箸を2膳持っていった。",calm:"レンジで温めて渡した。{who}は「ほら、最初からこうすればいいのよ」と、ぬるい冷やし中華を持って帰った。",slap:"{who}は冷やし中華を抱えたまま、{dist}m先の{zone}まで飛んでいった。"}},
+ {id:"c2",title:"先月のポイント",w:"お客",c:"cust",M0:135,
+  props:[{kind:"hand",text:"ポイントカード"},{kind:"wall",x:0.5,text:"ポイントは\nお会計のときだけ"},{kind:"desk",t:2,text:"レシート30枚\nとなりの\nドラッグストア"},{kind:"mehand",t:4,text:"残高 0pt"}],
+  lines:[
+   {t:"【先月】の分も【ポイント】付けて！ 【レシート】あるから！",o:{
+     kyu:"ポイントはお会計のときだけです。後ろに書いてあります。",kare:"先月のことは、先月のうちにどうぞ。",hin:"物持ちがいいんですね。レシートも、ご記憶も。",yuto:"申し訳ございません、後からの付与はできかねます。"}},
+   {t:"【前の人】は【やってくれた】わよ！ 【ずるい】じゃない！",o:{
+     kyu:"前の人も、あの貼り紙の前で同じことを言われてました。",kare:"前の人は、ちゃんとお会計のときにカードを出してました。",hin:"前の人、カードの色が違ってましたけどね。",yuto:"担当によって対応が違い、申し訳ございません。"}},
+   {t:"ほら【30枚】よ！ 【全部】この店で【買った】の！ 【計算】して！",o:{
+     kyu:"このレシート、全部となりのドラッグストアのです。",kare:"30枚持ってくる前に、1枚目をよく見てください。",hin:"30枚の束、レシートというより辞書ですね。",yuto:"確認いたしますので、少々お待ちください。"}},
+   {t:"【店名】なんて【どうでもいい】でしょ！ 【ポイント】は【ポイント】よ！",o:{
+     kyu:"となりのレシートで貯めたいなら、となりへどうぞ。歩いて30秒です。",kare:"店名がどうでもいいなら、そのカードの店名も見なくていいですね。",hin:"ポイントへの愛、すごいですね。お店への愛は別として。",yuto:"大変恐れ入りますが、規約により……"}},
+   {t:"【店長】出しなさい！ 【本部】に【電話】するわよ！ 【今すぐ】！",o:{
+     kyu:"どうぞ。「となりのレシートで貯めろと言いました」と。",kare:"本部も、よそのレシートは受け取りません。",hin:"本部の人、ポイントの話は大好きですよ。",yuto:"ただいま店長は不在でして……"}},
+   {t:"こんな【店】、もう【二度と】【来ない】！ 【カード】も【捨てる】！",o:{
+     kyu:"どうぞ。いま確認したら、残高0ポイントでしたので。",kare:"捨てるなら、ゴミ箱は入口の右です。",hin:"カードも、やっと休めますね。",yuto:"またのご来店をお待ちしております。"}}],
+  end:{ronpa:"{who}はレシートの店名を確かめ、となりのドラッグストアへ早歩きで向かった。",calm:"30枚ぶん確認して、丁寧にお断りした。{who}は「融通がきかない」と言いながら、からあげを1つ買っていった。",slap:"{who}はレシート30枚を紙吹雪にしながら、{dist}m先の{zone}へ消えた。"}},
+ {id:"c3",title:"年末の夜勤",w:"オーナー",c:"boss",M0:150,
+  props:[{kind:"wall",x:-3.6,text:"年末年始シフト\n夜勤：あなた ×7",style:"paper"},{kind:"wall",x:0.5,text:"求人中\n（3年前から）"},{kind:"hand",t:2,text:"ハワイ ビーチ満喫\n年末年始ツアー"}],
+  lines:[
+   {t:"年末の【夜勤】、【ひとり】で【頼む】よ。",o:{
+     kyu:"シフト表の夜勤の欄、7日とも私の名前ですけど。",kare:"ひとりで頼むなら、オーナーもひとりで年を越してください。",hin:"シフト表、きれいに書けてますね。私の名前だけ。",yuto:"承知しました。なんとか回してみます。"}},
+   {t:"【人】が【来ない】んだから、【しょうがない】でしょ。",o:{
+     kyu:"あの求人、3年前から貼りっぱなしですよね。",kare:"人が来ないのは、来た人がすぐ辞めるからです。",hin:"求人の紙、すっかり壁の一部になりましたね。",yuto:"早く人が見つかるといいですね。"}},
+   {t:"オーナーも【大変】なんだよ。【年末】は【本部】との【会議】でさ。",o:{
+     kyu:"会議、ハワイでやるんですか？ そのパンフレット。",kare:"大変なのは、夜勤を7回やる人のほうです。",hin:"会議の資料、ずいぶんカラフルなんですね。",yuto:"オーナーもお忙しいですよね。"}},
+   {t:"これは【旅行】じゃない、【視察】だ！ 【経営者】の【仕事】だよ！",o:{
+     kyu:"視察のツアーに「ビーチ」って3回出てきますけど。",kare:"視察なら、まずこの店の夜勤を視察してください。",hin:"経営者のお仕事って、楽しそうでいいですね。",yuto:"勉強熱心で尊敬します。"}},
+   {t:"【文句】あるなら【辞めて】もいいんだよ？ 【代わり】は【いくらでも】いるんだから。",o:{
+     kyu:"代わりがいくらでもいるなら、3年前の求人がなぜまだ貼ってあるんです？",kare:"いいですね。じゃあ今日から、その代わりの人に頼んでください。",hin:"代わりの方、シフト表のどこにもいませんけど。",yuto:"いえ、辞めるつもりはありません。"}},
+   {t:"【お土産】【買ってくる】からさ。【マカダミアナッツ】、【好き】でしょ？",o:{
+     kyu:"シフト表の7日分を、ナッツ1箱で埋める計算ですか？",kare:"要りません。7連勤のお土産は、7連休でお願いします。",hin:"ナッツ1粒で夜勤1回。南国のお土産らしい相場ですね。",yuto:"ありがとうございます。楽しみにしてます。"}}],
+  end:{ronpa:"オーナーはパンフレットを丸めて、年末のシフト表にそっと自分の名前を書き足した。",calm:"7日間の夜勤をやりきった。お土産はナッツ1箱だった。賞味期限は切れていた。",slap:"オーナーはパンフレットを撒き散らしながら、{dist}m先の{zone}まで飛んでいった。ハワイよりは近い。"}},
+ {id:"c4",title:"年内に届けて",w:"お客",c:"cust",M0:150,
+  props:[{kind:"wall",x:0.5,text:"年内のお届けは\n12/28 正午まで"},{kind:"wall",x:-3.4,text:"12月30日\n（水）",style:"cal"},{kind:"desk",t:2,text:"伝票 1kg\n届け先：実家\n備考：明日帰省"}],
+  lines:[
+   {t:"これ、【明日】までに【届けて】！ 【北海道】！",o:{
+     kyu:"年内のお届けは28日の正午まで。後ろに貼ってあります。",kare:"明日？ いま、夜の11時半ですよ。",hin:"北海道まで一晩。カレンダーをめくる速さでお届けします。",yuto:"確認いたしますので、少々お待ちください。"}},
+   {t:"【コンビニ】なら【なんとか】なるでしょ！ 【便利】なんだから！",o:{
+     kyu:"便利でも、カレンダーは今日が30日だと言ってます。",kare:"便利でも、貼り紙の締め切りは動きません。",hin:"便利すぎて、時空まで曲げると思われてたんですね。",yuto:"ご期待に沿えず申し訳ございません。"}},
+   {t:"これは【大事】な【荷物】なの！ 【母】が【待ってる】のよ！",o:{
+     kyu:"伝票の備考に「明日帰省」って。ご自分で持って帰るのが一番早いです。",kare:"大事なら、28日までに出してください。",hin:"伝票の宛名、お母さまのお名前で合ってます？",yuto:"大切なお荷物、お預かりします。"}},
+   {t:"【荷物】が【重い】のよ！ 【持って】帰れるわけないでしょ！",o:{
+     kyu:"伝票の重さの欄、1kgですね。",kare:"重いのは、荷物じゃなくてその言い分です。",hin:"伝票に「ワレモノ」とはないので、大丈夫そうですね。",yuto:"お持ち帰りが難しいお荷物なんですね。"}},
+   {t:"【責任者】を【出して】！ 【届く】まで【帰らない】から！ 【絶対】！",o:{
+     kyu:"帰らないと、備考に書いた明日の帰省に間に合いませんよ。",kare:"帰らないなら、そこで年を越してください。",hin:"カレンダー、もう年越しの準備ができてますね。",yuto:"責任者は朝まで不在でして……"}},
+   {t:"【あんた】の【せい】で【正月】が【台無し】よ！ 【一生】【恨む】から！",o:{
+     kyu:"お正月を守るなら、その1kgを持って明日帰ってください。",kare:"台無しにしたのは、28日を過ぎたあなたです。",hin:"一生恨まれるほど記憶に残る店員になれて、光栄です。",yuto:"よいお年をお迎えください。"}}],
+  end:{ronpa:"{who}は伝票の備考を見つめ、荷物を小脇に抱えて帰っていった。たぶん明日、自分で届ける。",calm:"年明けの配達で受け付けた。{who}は荷物より先に実家に着いた。",slap:"{who}は1kgの荷物と一緒に、{dist}m先の{zone}まで飛んでいった。北海道はまだ遠い。"}},
+ {id:"c5",title:"お釣りが足りない",w:"お客",c:"custm",M0:165,
+  props:[{kind:"mehand",text:"いただいた\n千円札"},{kind:"wall",x:0.5,text:"防犯カメラ\n作動中 ●REC"},{kind:"hand",t:2,text:"財布\n一万円札 1枚"}],
+  lines:[
+   {t:"おい！ 【お釣り】が【足りない】ぞ！ 【一万円】出しただろ！",o:{
+     kyu:"いただいたのは千円札です。ここに、まだ置いてあります。",kare:"一万円出したなら、こっちに一万円があるはずです。ありません。",hin:"千円札が一万円札に見えるくらい、お疲れなんですね。",yuto:"確認いたしますので、少々お待ちください。"}},
+   {t:"【確認】なんていらない！ 【俺】が【言ってる】んだから【正しい】んだ！",o:{
+     kyu:"私の手のこの千円札は、そう言ってません。",kare:"あなたが言うから正しいなら、裁判所はいりませんね。",hin:"そのお財布、ずいぶん大事そうに抱えてますね。",yuto:"念のため、レジの中を確認させてください。"}},
+   {t:"【レジ】の【中】、【見せろ】よ！ 【隠して】るんだろ！",o:{
+     kyu:"お財布、ちらっと見えてます。一万円札、まだそこに。",kare:"レジの中より、あのカメラの映像のほうが正直です。",hin:"レジの中より、ご自分の足元を見てください。",yuto:"レジの点検は閉店後になりまして……"}},
+   {t:"これは【別】の【一万円】だ！ 【へそくり】なんだよ！ 【関係ない】だろ！",o:{
+     kyu:"では、あのカメラに聞いてみましょうか。",kare:"関係あります。話が合わなくなりますから。",hin:"へそくり、カメラの前で言っちゃいましたね。",yuto:"失礼いたしました。"}},
+   {t:"【カメラ】なんて【映ってない】ぞ！ 【どうせ】【ダミー】だろ！ 【なあ】！",o:{
+     kyu:"あのカメラ、赤いランプがついてます。録画中です。",kare:"ダミーかどうか、警察の方と一緒に見ます？",hin:"ダミーかどうか、カメラに手を振ってみます？",yuto:"確認には少しお時間がかかります。"}},
+   {t:"【警察】なんて【呼んだら】、【あんた】が【困る】ぞ！ 【いい】のか!?",o:{
+     kyu:"困るのは、録画に千円札を出す手が映っている人です。",kare:"どうぞ。困るかどうか、試してみましょう。",hin:"では110番。カメラの映像もご一緒に。",yuto:"穏便に解決できればと思います。"}}],
+  end:{ronpa:"{who}は財布の一万円札をそっとしまい、千円札のお釣りを受け取って帰った。",calm:"店長を呼んでレジを締め、数え直した。千円札はぴったり合った。{who}はいつのまにか消えていた。",slap:"{who}は財布を握りしめたまま、{dist}m先の{zone}まで飛んでいった。"}}
+ ]},
+{id:"call",name:"電話対応",em:"📞",ready:true,
+ scene:{remote:true,wall:"#eef0f5",band:"#d9dde8",banner:"笑顔は声に出る！",bannerCol:"#3c6fd1",furn:"booth",counter:"desk",by:"通話録音",exit:"エレベーター",floor:"#cfd5dd",floorLine:"#bcc3cc"},
+ me:{col:"#2c3e66",headset:true},
+ oku:{name:"録音再生",say:"この通話は録音されております。{who}の先ほどのご発言を、再生いたします……",text:"「この通話は録音されております」。{who}の先ほどのご発言が、本人の耳元で再生された。{who}は黙って電話を切った。",short:"{who}の発言を録音で再生"},
+ zones:[{from:-99,to:12,name:"自席",pal:["#c9d6ea","#a9c9e0","#7cd1a0","#d8c8f0"]},{from:12,to:38,name:"島の通路",pal:["#d6dce6","#a9c9e0","#f6d58a","#7cd1a0"]},{from:38,to:46,name:"シュレッダー",rare:"shred",box:{text:"シュレッダー",col:"#7d8794"}},{from:46,to:95,name:"会議室",pal:["#e2e6ee","#f19b9b","#a9c9e0","#f6d58a"]},{from:95,to:110,name:"エレベーター"},{from:110,to:180,name:"駐車場"},{from:180,to:300,name:"となり町"},{from:300,to:450,name:"海"},{from:450,to:1e9,name:"空の向こう",rare:"star"}],
+ endings:{
+  promo:{title:"SVに昇進",text:"どんな電話も最後まで聞いたあなたは、春からSVになった。最初にしたのは「3分で切れ」の貼り紙をはがすことだった。"},
+  ronpa:{title:"伝説の受話器",text:"「あの人につながったら負け」。理不尽な電話のあいだで噂が広まり、着信が目に見えて減った。"},
+  slap:{title:"受話器ごしの右手",text:"なぜか電話の向こうまで届く右手。窓口の電話番号は、そっと非公開になった。"},
+  mix:{title:"隣の席の先輩",text:"耐えるときは耐え、言うときは言う。新人はみんな、あなたの隣の席に座りたがった。"},
+  quit:{title:"華麗なる退職",text:"ヘッドセットを机に置き、「本日の受付は終了しました」と言って席を立った。エレベーターの扉が、静かに閉まった。"}},
+ stages:[
+ {id:"t1",title:"お湯が沸かない",w:"電話の客",c:"callerm",M0:120,
+  props:[{kind:"hand",text:"電源プラグ\n（抜けたまま）"},{kind:"wall",x:0.5,text:"よくある質問 その1\nプラグは\n挿さっていますか？"},{kind:"wall",x:-1.9,y:1.75,t:2,text:"お客様の履歴\n同じお問い合わせ\n今月 5回目",style:"paper"}],
+  lines:[
+   {t:"おたくの【ケトル】、【お湯】が【沸かない】んだけど！",o:{
+     kyu:"お手元のそれ、どこにも挿さってないですよね。",kare:"沸かないのはケトルじゃなくて、確認のほうです。",hin:"説明書、きっと引き出しで眠ってますね。",yuto:"ご不便をおかけして申し訳ございません。"}},
+   {t:"【不良品】だろ！ 【新品】と【交換】しろ！ 【送料】もそっち持ちで！",o:{
+     kyu:"交換の前に、よくある質問の1番を読んでいただけます？",kare:"不良品なのは、ケトルじゃないと思います。",hin:"新品にしても、よくある質問は同じですよ。",yuto:"交換の手続きをご案内いたします。"}},
+   {t:"俺は【機械】に【詳しい】んだ！ 【電気屋】で【30年】働いてたんだからな！",o:{
+     kyu:"履歴を見ると、今月5回目のお電話です。毎回プラグでした。",kare:"30年働いて、コンセントをご存じないんですか。",hin:"30年。うちの窓口の歴史より長いですね。",yuto:"お詳しい方で心強いです。"}},
+   {t:"【前回】とは【別】の【原因】だ！ 【ちゃんと】【調べ】ろ！",o:{
+     kyu:"では、手に持っているそれを壁に挿してから、もう一度お電話ください。",kare:"調べるまでもないです。原因はいつも同じです。",hin:"次のお電話、心よりお待ちしております。",yuto:"詳しくお調べいたします。"}},
+   {t:"【上】の【人】に【代われ】！ 【マニュアル】【どおり】の【返事】ばっかりだな！",o:{
+     kyu:"上の者も、よくある質問の1番を読み上げるだけです。",kare:"上の人が出ても、ケトルは勝手に沸きません。",hin:"上の者も、同じ画面を見て同じことを申し上げます。",yuto:"責任者に確認いたしますので、少々お待ちください。"}},
+   {t:"もう【いい】！ 【二度と】【買わない】！ 【口コミ】に【星1】つけてやる！",o:{
+     kyu:"星1の理由、「プラグを挿さなかった」で、ぜひ。",kare:"どうぞ。読んだ人は、きっと使い方を学べます。",hin:"星1でも、お湯は沸きますよ。正しく使えば。",yuto:"貴重なご意見、ありがとうございました。"}}],
+  end:{ronpa:"{who}は手元を見つめ、そっとプラグを壁に挿した。カチッと音がした。電話は無言で切れた。",calm:"プラグの挿し方を、3回に分けてご案内した。{who}は「最初からそう言え」と言って切った。",slap:"{who}はプラグを握ったまま、受話器の向こうから{dist}m先の{zone}まで飛んでいった。"}},
+ {id:"t2",title:"1時間待った",w:"電話の客",c:"caller",M0:135,
+  props:[{kind:"wall",x:0.5,text:"現在の待ち時間\n約3分"},{kind:"wall",x:-3.4,text:"17:58",style:"clock"},{kind:"wall",x:-1.9,y:1.75,t:2,text:"着信 17:56\n応答 17:58",style:"paper"}],
+  lines:[
+   {t:"【1時間】も【待たされた】わよ！ どうなってるの!?",o:{
+     kyu:"画面の待ち時間、今日はずっと3分ほどですけど。",kare:"1時間待てる方なら、もう少し待てますよね。",hin:"1時間。画面の数字より、ずいぶん長生きですね。",yuto:"長らくお待たせして申し訳ございません。"}},
+   {t:"【時給】【いくら】もらってるの！ 【私】の【時間】を【返して】！",o:{
+     kyu:"お返しします。表示どおりなら、3分ほどですね。",kare:"時給を聞く前に、ご用件をどうぞ。",hin:"時間を返す機能、当社の商品にあったら売れるのに。",yuto:"お時間を取らせてしまい、申し訳ございません。"}},
+   {t:"【証拠】もあるのよ！ 【ずっと】【時計】を【見て】たんだから！",o:{
+     kyu:"着信の記録は17時56分。応答は58分です。2分ですね。",kare:"時計を見てたなら、何分か分かりますよね。",hin:"その時計、1分が30分の時計ですか？",yuto:"記録を確認いたします。"}},
+   {t:"【体感】では【1時間】なの！ 【気持ち】の【問題】でしょ！",o:{
+     kyu:"では、気持ちの1時間と記録の2分、どちらで手続きしましょう。",kare:"気持ちの問題なら、気持ちで解決してください。",hin:"体感で1時間。壁の時計より正確ですね。",yuto:"お気持ち、お察しいたします。"}},
+   {t:"【お詫び】の【品】を【送り】なさい！ 【それ】が【常識】でしょ！ 【早く】！",o:{
+     kyu:"記録に残っている2分に、お詫びの品は付きません。",kare:"常識なら、まずは怒鳴らないことです。",hin:"では、お詫びに保留音をお送りします。記録どおりの長さで。",yuto:"お詫びの品はお送りしておりません。"}},
+   {t:"【録音】してるからね！ 【全部】【ネット】に【流して】やる！",o:{
+     kyu:"こちらも録音しています。17時56分からの全部を。",kare:"どうぞ。ぜひ最初から最後まで流してください。",hin:"流すなら、保留音のところもぜひ。いい曲なので。",yuto:"録音につきましては、ご自由に。"}}],
+  end:{ronpa:"{who}は自分の時計を見て、静かに電話を切った。通話時間は1分40秒だった。",calm:"ひたすらお詫びした。通話は52分になった。{who}の「1時間」に、ほぼ追いついた。",slap:"{who}は受話器ごと、{dist}m先の{zone}まで飛んでいった。待ち時間より速かった。"}},
+ {id:"t3",title:"3分で切れ",w:"SV",c:"boss",M0:150,
+  props:[{kind:"wall",x:-3.6,text:"今月の目標\n平均通話 3分以内",style:"paper"},{kind:"wall",x:0.5,text:"お客様満足度\nNo.1を目指そう"},{kind:"hand",t:2,text:"SVの通話記録\n私用 47分（ゴルフ）"}],
+  lines:[
+   {t:"【通話】、【長い】よ。【3分】で【切って】。",o:{
+     kyu:"あの「満足度No.1」と「3分で切れ」、どっちを守れば？",kare:"3分で切ったら、お客様はまたかけてきます。結局倍です。",hin:"カップ麺みたいに言いますね。",yuto:"なるべく短くするよう努めます。"}},
+   {t:"【マニュアル】【どおり】に【言えば】【いい】んだよ。【考える】な。",o:{
+     kyu:"「満足度No.1を目指そう」の真下で、考えるな、ですか。",kare:"考えるなと言うなら、読み上げる機械を置いてください。",hin:"考えないのは、SVのほうがお得意そうですね。",yuto:"マニュアルを読み直します。"}},
+   {t:"【俺】は【元】【トップオペレーター】だよ？ 【平均】【2分】だったんだから。",o:{
+     kyu:"SVの通話記録、さっきの私用電話だけで47分ですけど。",kare:"2分で切ってたから、お客様が戻ってこなかったんですね。",hin:"平均2分。満足度No.1の貼り紙が泣いてますね。",yuto:"さすがです。見習います。"}},
+   {t:"あれは【業務】【連絡】だ！ 【大事】な【取引先】との！",o:{
+     kyu:"取引先と、47分ゴルフの予約の話を？",kare:"業務連絡なら、3分で切ってください。",hin:"大事な取引先、さぞ芝生がきれいなんでしょうね。",yuto:"失礼いたしました。"}},
+   {t:"【評価】、【下げる】よ？ 【ボーナス】【なくなって】も【いい】の？",o:{
+     kyu:"評価の前に、ご自分の平均通話を計算してください。47分込みで。",kare:"どうぞ。私の評価より、ご自分のスコアを気にしてください。",hin:"ボーナスがなくても、SVの年末は安泰そうですね。",yuto:"精一杯がんばります。"}},
+   {t:"【とにかく】【3分】！ 【守れない】なら【明日】から【来なくて】【いい】！",o:{
+     kyu:"はい。では、SVの47分の私用電話も、明日から3分でお願いします。",kare:"来なくていいなら、明日はゴルフ場でお会いしましょう。",hin:"明日から来ないと、3分どころか0分になりますね。",yuto:"明日も、来させてください。"}}],
+  end:{ronpa:"SVは通話記録を裏返し、黙ってゴルフの予約をキャンセルした。",calm:"3分で切り続けた。かけ直しの電話が鳴りやまず、SVが自分で電話を取るはめになった。",slap:"SVはゴルフの予約ごと、{dist}m先の{zone}まで飛んでいった。ナイスショット。"}},
+ {id:"t4",title:"まちがい電話",w:"電話の客",c:"callerm",M0:150,
+  props:[{kind:"wall",x:0.5,text:"こちらは\nウォーターサーバー\nお客様窓口"},{kind:"wall",x:-3.4,text:"12月29日\n（火）",style:"cal"},{kind:"hand",t:2,text:"請求書\nそよかぜ光ネット\n問い合わせ先は右下"}],
+  lines:[
+   {t:"【ネット】が【遅い】んだよ！ 【何とか】しろ！",o:{
+     kyu:"こちら、ウォーターサーバーの窓口です。",kare:"遅いのはネットじゃなくて、番号の確認です。",hin:"お水でも飲んで、落ち着いてみては。",yuto:"ご不便をおかけしております。"}},
+   {t:"【名前】を【言え】！ 【フルネーム】で！ 【上司】に【言う】からな！",o:{
+     kyu:"名乗ります。ウォーターサーバーの者です。ネットの者ではありません。",kare:"そちらのお名前が先です。",hin:"名前を聞いて、年賀状でもくださるんですか。",yuto:"担当の者です。失礼いたしました。"}},
+   {t:"【毎月】【払ってる】んだ！ 【請求書】もあるぞ！ 【ほら】！",o:{
+     kyu:"その請求書の会社名、うちと一文字も合ってません。",kare:"払ってるのは、別の会社にです。",hin:"請求書、声に出して読んでいただけます？",yuto:"ご契約内容を確認いたします。"}},
+   {t:"【会社】なんて【どこ】でも【同じ】だろ！ 【出た】なら【責任】【取れ】！",o:{
+     kyu:"請求書の右下に、正しい問い合わせ先が書いてありますよ。",kare:"同じなら、お水で回線を直してみます？",hin:"責任を取って、その請求書を声に出して読みましょうか。",yuto:"お力になれず申し訳ございません。"}},
+   {t:"こっちは【在宅】【ワーク】で【困って】るんだ！ 【今日】【締め切り】なんだよ！ 【わかる】か!?",o:{
+     kyu:"では急いで、請求書の右下の番号へ。今ならまだ間に合います。",kare:"締め切りなら、まちがい電話で怒鳴ってる場合じゃないです。",hin:"締め切り前に請求書を眺めたくなる気持ち、わかります。",yuto:"お急ぎのところ申し訳ございません。"}},
+   {t:"【覚えてろ】！ 【二度と】【この】【会社】の【水】なんか【飲まない】からな！",o:{
+     kyu:"大丈夫です。そもそも、うちとのご契約がありません。",kare:"どうぞ。もともと飲んでないですよね。",hin:"ネットが速くなったら、お水もぜひ。",yuto:"またのご利用をお待ちしております。"}}],
+  end:{ronpa:"{who}は請求書の右下を見て、無言で電話を切った。3秒後、となりの会社の電話が鳴った。",calm:"正しい窓口の番号を、ゆっくり3回お伝えした。{who}は「最初から言え」と言って切った。",slap:"{who}は請求書ごと、{dist}m先の{zone}まで飛んでいった。回線より速かった。"}},
+ {id:"t5",title:"3年使って返品",w:"電話の客",c:"caller",M0:165,
+  props:[{kind:"wall",x:0.5,text:"返品・返金は\nご購入から30日以内"},{kind:"hand",text:"保証書\n購入日 2023年12月"},{kind:"desk",t:2,text:"製品ログ\n2,190杯\n毎朝6時に2杯"}],
+  lines:[
+   {t:"この【コーヒーメーカー】、【気に入らない】から【返品】したいの！",o:{
+     kyu:"返品はご購入から30日以内です。後ろの貼り紙のとおり。",kare:"気に入らないなら、買う前に気づいてください。",hin:"貼り紙より苦い、お気持ちですね。",yuto:"ご期待に沿えず申し訳ございません。"}},
+   {t:"【最近】【買った】の！ 【ほとんど】【使って】【ない】わ！",o:{
+     kyu:"お手元の保証書、購入日が2023年12月になってます。",kare:"「最近」の範囲、だいぶ広いですね。",hin:"保証書、とてもきれいに保管されてますね。",yuto:"ご購入の時期を確認させていただけますか。"}},
+   {t:"【使ってない】って【言ってる】でしょ！ 【新品】【同様】よ！ 【全額】【返して】！",o:{
+     kyu:"製品の記録では、2,190杯いれてますね。",kare:"新品同様なのは、その言い分だけです。",hin:"新品同様。保証書より長持ちしてますね。",yuto:"返金できるか確認いたします。"}},
+   {t:"そ、それは【夫】が【勝手】に【使った】の！ 【私】は【飲んでない】！",o:{
+     kyu:"記録では毎朝6時に2杯ずつ。おふたり分ですね。",kare:"どなたが飲んでも、3年は3年です。",hin:"ご主人、毎朝お早いんですね。",yuto:"ご家族でお使いだったのですね。"}},
+   {t:"【消費者】【センター】に【言う】わよ！ こっちは【客】なんだから！ 【分かって】るの!?",o:{
+     kyu:"どうぞ。「3年で2,190杯飲んで返品したい」と。",kare:"消費者センターも、3年使ったものを新品とは言いません。",hin:"センターの方、コーヒー好きだといいですね。",yuto:"ご相談先をお伝えいたします。"}},
+   {t:"もう【いい】！ こんな【まずい】【コーヒー】、【二度と】【飲まない】から！",o:{
+     kyu:"明日の朝6時、たぶん2杯いれてますよ。",kare:"まずいなら、そんなに飲まないでください。",hin:"では最後の1杯、ごゆっくり。",yuto:"長らくのご愛用、ありがとうございました。"}}],
+  end:{ronpa:"{who}は電話を切り、黙ってコーヒーをいれた。2,191杯目だった。",calm:"保証の範囲を丁寧にご説明した。{who}は「じゃあフィルターだけ送って」と、ちゃっかり注文していった。",slap:"{who}はマグカップを持ったまま、{dist}m先の{zone}まで飛んでいった。一滴もこぼさなかった。"}}
+ ]},
+{id:"office",name:"事務",em:"🗂️",ready:true,
+ scene:{wall:"#f3f0ea",band:"#e2ddd2",banner:"残業ゼロ推進月間",bannerCol:"#3f9a6b",furn:"desk",counter:"desk",by:"全社メール",exit:"エレベーター",floor:"#d8d3c8",floorLine:"#c6c0b3"},
+ me:{col:"#2c3e66"},
+ oku:{name:"全社CC",say:"先ほどのご指示、念のため全社員をCCに入れて確認させていただきますね……",text:"「念のため、全社員をCCに入れて確認させていただきます」。送信ボタンが押された。{who}の受信箱に、返信が300通届きはじめた。",short:"{who}の指示を全社CCで確認"},
+ zones:[{from:-99,to:12,name:"自席",pal:["#a9c9e0","#c9d6ea","#7cd1a0","#f6d58a"]},{from:12,to:38,name:"島の通路",pal:["#a9c9e0","#e9e2d6","#d8c8f0","#7cd1a0"]},{from:38,to:46,name:"コピー機",rare:"copy",box:{text:"コピー機",col:"#7d8794"}},{from:46,to:95,name:"会議室",pal:["#e9e2d6","#a9c9e0","#f19b9b","#f6d58a"]},{from:95,to:110,name:"エレベーター"},{from:110,to:180,name:"駐車場"},{from:180,to:300,name:"となり町"},{from:300,to:450,name:"海"},{from:450,to:1e9,name:"空の向こう",rare:"star"}],
+ endings:{
+  promo:{title:"課長に昇進",text:"どんな理不尽にも耐えたあなたは、春から課長になった。最初にしたのは、定時5分前の仕事をなくすことだった。"},
+  ronpa:{title:"会議室の論客",text:"「あの人に資料で詰められたら終わり」。社内で恐れられ、理不尽な指示は目に見えて減った。"},
+  slap:{title:"伝説の右手",text:"人事部が「ビンタ禁止」の通知を出した。その日から、理不尽な指示も一緒に消えた。"},
+  mix:{title:"島のエース",text:"耐えるときは耐え、言うときは言う。新人はみんな、あなたの島に配属されたがった。"},
+  quit:{title:"華麗なる退職",text:"仕事納めの日、退職届を全社CCで送った。エレベーターの扉が閉まるまで、拍手が聞こえていた。"}},
+ stages:[
+ {id:"o1",title:"お茶まだ？",w:"先輩",c:"senior",M0:120,
+  props:[{kind:"wall",x:0.5,text:"総務より\nお茶は各自でどうぞ\n（課長 承認済）"},{kind:"wall",x:-3.4,text:"12月25日\n（金）",style:"cal"},{kind:"wall",x:-1.9,y:1.75,t:2,text:"社内報 2005年\n新人の部 遅刻王\n（いまの先輩）",style:"paper"}],
+  lines:[
+   {t:"ちょっと、【お茶】まだ？ 【新人】の【仕事】でしょ。",o:{
+     kyu:"総務の貼り紙、「お茶は各自で」ですよ。",kare:"新人の仕事表に、お茶とは書いてありません。",hin:"お茶、私も先輩にいれてほしいです。",yuto:"すぐにお持ちします。"}},
+   {t:"【気が利かない】わね。【言われる】【前】に【やる】のよ。",o:{
+     kyu:"言われる前に、あの貼り紙を読むのはどうでしょう。",kare:"言われる前にやったら、それはもう超能力です。",hin:"言われる前に、カレンダーに「お茶の日」と書いておきます。",yuto:"以後、気をつけます。"}},
+   {t:"【私】が【若い】【頃】は、【毎朝】【全員分】いれてたのよ！",o:{
+     kyu:"社内報だと、先輩の新人時代は「遅刻王」ですけど。",kare:"昔やっていたなら、今もご自分でどうぞ。",hin:"全員分。社内報に載るくらいの伝説ですね。",yuto:"見習わなければいけませんね。"}},
+   {t:"そ、それは【昔】の【話】でしょ！ 【今】は【関係ない】の！",o:{
+     kyu:"今の話なら、課長の承認した貼り紙が今のルールです。",kare:"関係ないなら、お茶の話も昔の話でいいですね。",hin:"今の話なら、カレンダーはもう12月25日です。",yuto:"おっしゃるとおりです。"}},
+   {t:"【課長】に【言う】わよ。【協調性】が【ない】って。【評価】に【響く】わよ。",o:{
+     kyu:"課長も、あの貼り紙にハンコを押してましたよ。",kare:"協調性って、お茶をいれる人のことじゃないです。",hin:"評価シートの「お茶」の欄、総務がなくしたんでしたっけ。",yuto:"協調性、意識します。"}},
+   {t:"もう【いい】わよ！ 【自分】で【いれる】から！ 【覚えて】【なさい】！",o:{
+     kyu:"ぜひ。それが、総務と課長の決めたやり方です。",kare:"最初からそうしてください。",hin:"先輩のいれたお茶、ちょっと飲んでみたいです。",yuto:"お手数をおかけします。"}}],
+  end:{ronpa:"先輩は社内報からそっと目をそらし、自分の湯のみを持って給湯室へ向かった。",calm:"お茶をいれた。先輩は「ぬるい」と言って、全部飲んだ。",slap:"先輩は湯のみを持ったまま、{dist}m先の{zone}まで飛んでいった。お茶はこぼれなかった。"}},
+ {id:"o2",title:"定時5分前",w:"課長",c:"boss",M0:135,
+  props:[{kind:"wall",x:-3.4,text:"17:55",style:"clock"},{kind:"mehand",text:"資料 50ページ"},{kind:"hand",t:2,text:"居酒屋 18:30〜\n忘年会（幹事）"}],
+  lines:[
+   {t:"あ、これ【明日】の【朝】までに【よろしく】。【50ページ】。",o:{
+     kyu:"いま、17時55分ですけど。",kare:"朝までって、徹夜しろってことですか。",hin:"50ページ。年末にぴったりの大作ですね。",yuto:"承知しました。"}},
+   {t:"【定時】で【帰る】【つもり】？ 【若い】【うち】は【残業】して【当然】だよ。",o:{
+     kyu:"上の横断幕、「残業ゼロ推進月間」ですよ、課長。",kare:"当然なら、課長も一緒に残ってください。",hin:"若いうちは、時計を見るのも若さです。17時55分。",yuto:"できるところまでやってみます。"}},
+   {t:"【俺】も【今夜】は【大事】な【会議】が【ある】んだよ。【忙しい】の。",o:{
+     kyu:"その「会議」、居酒屋で18時半からですね。",kare:"大事な会議なら、資料は課長が作ってください。",hin:"会議、乾杯から始まるタイプですか。",yuto:"お忙しいところ恐縮です。"}},
+   {t:"【付き合い】も【仕事】の【うち】！ 君には【まだ】【わからない】よ。",o:{
+     kyu:"では、私の残業申請の理由も「課長の忘年会」と書いておきます。",kare:"わかりません。人に押しつけて飲みに行く仕事は。",hin:"付き合いも仕事。乾杯も、資料50ページに入れておきます。",yuto:"勉強になります。"}},
+   {t:"【評価】の【時期】、【近い】よね？ 【よく】【考えた】【ほうが】【いい】よ。",o:{
+     kyu:"考えました。今月は横断幕のとおり、残業ゼロに協力します。",kare:"考えました。課長がやるのが一番早いです。",hin:"よく考えた結果、時計どおり定時で帰ります。",yuto:"よく考えます。"}},
+   {t:"【とにかく】【明日】の【朝】！ 【できなかったら】【君】の【責任】だからね！",o:{
+     kyu:"では、17時55分に渡されたことも、報告書に書いておきます。",kare:"できなかったら、渡した人の責任です。",hin:"責任、50ページぶん。時計が18時を指したらお返しします。",yuto:"最善を尽くします。"}}],
+  end:{ronpa:"課長は忘年会の予約をそっとキャンセルし、50ページの資料を自分の席に持ち帰った。",calm:"朝までかけて50ページを仕上げた。課長は二日酔いで、昼まで出社しなかった。",slap:"課長は忘年会の予約票と一緒に、{dist}m先の{zone}まで飛んでいった。乾杯には間に合わない。"}},
+ {id:"o3",title:"手柄の横取り",w:"部長",c:"boss",M0:150,
+  props:[{kind:"desk",text:"企画書\n作成者：あなた"},{kind:"wall",x:0.5,text:"社内表彰 企画賞\n部長 殿",style:"award"},{kind:"wall",x:-1.9,y:1.75,t:2,text:"部長の予定表（本人記入）\n企画会議：全回 欠席",style:"paper"}],
+  lines:[
+   {t:"あの【企画】、【私】が【考えた】ってことで【いい】よね？",o:{
+     kyu:"机の上の企画書、作成者の欄は私の名前ですけど。",kare:"考えていないものを、考えたことにはできません。",hin:"部長、表彰のお名前、まだインクが乾いてませんね。",yuto:"部の成果ですので……"}},
+   {t:"【部下】の【手柄】は【上司】の【手柄】。【社会】の【常識】だよ。",o:{
+     kyu:"その常識だと、表彰状に私の名前もあるはずですよね。",kare:"じゃあ部下のミスも、上司のミスですね。",hin:"便利な常識ですね。表彰状にもそう書いてあります？",yuto:"そういうものなんですね。"}},
+   {t:"【方向性】を【示した】のは【私】だからね。【会議】で【ちゃんと】【言った】よ。",o:{
+     kyu:"部長の予定表、企画会議は全部「欠席」になってます。",kare:"示したのは、方向じゃなくて休憩の時間です。",hin:"会議でおっしゃった言葉、どこかに残ってますか？",yuto:"部長のご指導のおかげです。"}},
+   {t:"【欠席】でも【メール】で【指示】したの！ 【探せば】【ある】から！",o:{
+     kyu:"その予定表に「欠席」と書いたのも、部長ご本人ですよ。",kare:"あるなら、今ここで見せてください。",hin:"メール、表彰状の裏にでも貼っておきます？",yuto:"失礼しました。"}},
+   {t:"君、【来年】も【この】【部署】に【いたい】よね？ 【わかる】よね？",o:{
+     kyu:"いたいです。この企画書を作った本人として。",kare:"その言葉、表彰状の裏に書いておきます？",hin:"わかります。部長が来年いない可能性も含めて。",yuto:"はい、お世話になりたいです。"}},
+   {t:"【表彰式】では【私】が【スピーチ】する！ 【決まり】！ 【以上】！",o:{
+     kyu:"スピーチ原稿の作成者も、私でいいですか。企画書と同じく。",kare:"どうぞ。企画の中身を聞かれたら、答えられますか？",hin:"スピーチ、企画書の厚みにぴったりの長さでお願いします。",yuto:"承知しました。"}}],
+  end:{ronpa:"部長は表彰状の名前を見つめ、黙ってペンを取り、あなたの名前を書き足した。",calm:"表彰式で部長がスピーチした。質疑応答で企画の中身を聞かれ、部長は固まった。会場の視線が、あなたに集まった。",slap:"部長は表彰状を抱えたまま、{dist}m先の{zone}まで飛んでいった。"}},
+ {id:"o4",title:"年末に有給？",w:"先輩",c:"senior",M0:150,
+  props:[{kind:"wall",x:0.5,text:"人事部より\n有給休暇 取得推進中\n（全社員）"},{kind:"mehand",text:"有給申請\n12/29〜1/4"},{kind:"hand",t:2,text:"休暇届\n12/28〜1/5（先輩）"}],
+  lines:[
+   {t:"【年末】に【有給】？ みんな【忙しい】のに【非常識】ね。",o:{
+     kyu:"人事部の貼り紙、「有給休暇 取得推進中」ですよ。",kare:"非常識なのは、有給を使わせない職場のほうです。",hin:"非常識。人事部にもそう伝えておきます？",yuto:"やっぱり取り下げます。"}},
+   {t:"【新人】は【1年目】は【我慢】するものよ。【私】も【そう】だった。",o:{
+     kyu:"貼り紙には「全社員」って書いてあります。1年目も。",kare:"先輩が我慢したのは、先輩の自由です。",hin:"私の有給申請、我慢強くここで待ってますよ。",yuto:"そうですよね、まだ1年目ですし。"}},
+   {t:"【あなた】が【休む】と【私】が【困る】の！ 【年末】は【人手】が【足りない】のよ！",o:{
+     kyu:"その手の休暇届、12/28から1/5。先輩も休みますよね。",kare:"人手が足りないなら、先輩が残ればいいだけです。",hin:"人手が足りない年末。私の申請書も人手不足です。",yuto:"ご迷惑をおかけします。"}},
+   {t:"わ、【私】は【いい】の！ 【20年】【働いてる】から【権利】が【ある】の！",o:{
+     kyu:"権利なら、貼り紙のとおり私にもあります。",kare:"有給は、年功の順番待ちじゃないです。",hin:"20年分の権利、私の申請書にも少し分けてください。",yuto:"先輩は特別ですよね。"}},
+   {t:"【課長】に【言って】【却下】させる【から】ね！ 【私】、【課長】と【仲】【いい】の！",o:{
+     kyu:"どうぞ。人事部の貼り紙と、先輩の休暇届も一緒に持っていきます。",kare:"仲がいいなら、課長に人を増やしてもらってください。",hin:"課長と仲がいいなら、人事部の貼り紙にもハンコをもらってください。",yuto:"課長のご判断に従います。"}},
+   {t:"【もう】【いい】わ！ 【お土産】【なかったら】【許さない】から！ 【絶対】！",o:{
+     kyu:"先輩は1/5まで、私は1/4まで。お土産は、先に戻る私から渡しますね。",kare:"お土産は、有給の条件じゃないです。",hin:"先輩のお土産も楽しみにしてます。1/6に。",yuto:"必ず買ってきます。"}}],
+  end:{ronpa:"先輩は自分の休暇届を背中に隠し、あなたの有給申請にそっとハンコを押した。",calm:"有給を取り下げて出勤した。オフィスには誰もいなかった。先輩もいなかった。",slap:"先輩は休暇届を握りしめたまま、{dist}m先の{zone}まで飛んでいった。ひと足早い休暇の始まりだ。"}},
+ {id:"o5",title:"全員参加の忘年会",w:"専務",c:"boss",M0:165,
+  props:[{kind:"wall",x:0.5,text:"忘年会のおしらせ\n参加は自由・余興なし\n（専務）"},{kind:"wall",x:-3.4,text:"12月28日\n（月）",style:"cal"},{kind:"wall",x:-1.9,y:1.75,t:2,text:"社長メッセージ\n今年は過去最高益！",style:"award"}],
+  lines:[
+   {t:"【忘年会】、【全員】【参加】ね。【会費】は【8,000円】。",o:{
+     kyu:"おしらせには「参加は自由」とありますけど。",kare:"全員参加なら勤務時間ですね。残業代は出ます？",hin:"8,000円。年末のお財布にやさしい金額ですね。",yuto:"参加させていただきます。"}},
+   {t:"【新人】は【余興】【やって】ね。【ものまね】とか、【盛り上がる】やつ。",o:{
+     kyu:"おしらせに「余興なし」と書いたの、専務ですよね。",kare:"盛り上がりたいなら、専務がおやりになっては。",hin:"ものまね、おしらせを読み上げる専務のでいいですか？",yuto:"何か考えておきます。"}},
+   {t:"【会社】も【苦しい】んだよ。【会費】ぐらい【協力】してよ。",o:{
+     kyu:"壁の社長メッセージ、「過去最高益」ですけど。",kare:"苦しいなら、忘年会をやめればいいです。",hin:"苦しい会社の忘年会。カレンダーの28日は、8,000円の日ですね。",yuto:"会社のためなら、協力します。"}},
+   {t:"【利益】と【忘年会】は【別】の【話】！ これは【気持ち】の【問題】なんだよ！",o:{
+     kyu:"気持ちの問題なら、専務の書いた「参加は自由」が一番近いです。",kare:"気持ちに8,000円の値札をつけないでください。",hin:"気持ちって、8,000円で買えるんですね。",yuto:"気持ちは大事ですよね。"}},
+   {t:"【来ない】【人】は【査定】で【わかる】から。【みんな】【見てる】よ？",o:{
+     kyu:"「参加は自由」の飲み会で査定。おしらせを書いた専務が一番困りますよ。",kare:"見てるなら、いまの発言も見られてますね。",hin:"みんな見てます。おしらせの紙も、専務の今の顔も。",yuto:"もちろん参加します。"}},
+   {t:"【当日】、【乾杯】の【あいさつ】も【君】ね！ 【断ったら】【どう】なるか【わかって】る？",o:{
+     kyu:"乾杯のあいさつ、「過去最高益なので会費は会社持ち」でいいですか。",kare:"わかってます。お断りします。",hin:"乾杯のひと言、専務のものまねでやりますね。",yuto:"精一杯務めます。"}}],
+  end:{ronpa:"専務は社長メッセージを見上げ、黙って会費の欄を「会社負担」に書き換えた。",calm:"8,000円を払い、余興でものまねをした。専務のものまねだけ、異様にウケた。",slap:"専務は忘年会のおしらせと一緒に、{dist}m先の{zone}まで飛んでいった。二次会はなくなった。"}}
+ ]},
+{id:"izakaya",name:"居酒屋",em:"🍺",ready:true,
+ scene:{wall:"#f3e6d3",band:"#e0c9a6",banner:"忘年会 ご予約受付中",bannerCol:"#c0392b",furn:"table",counter:"izakaya",by:"店員一同",exit:"のれん",floor:"#cdb193",floorLine:"#b89a79"},
+ me:{col:"#2c3e66",apron:"#3a302c"},
+ oku:{name:"全員でお見送り",say:"（店員全員で）ありがとうございましたーーー！！",text:"店員全員の「ありがとうございましたーー！」が店じゅうに響いた。店じゅうの客に見送られ、{who}は帰るしかなくなった。",short:"店員全員で{who}をお見送り"},
+ zones:[{from:-99,to:12,name:"カウンター",pal:["#f6e7c8","#e9b4a0","#f6d58a"]},{from:12,to:38,name:"座敷",pal:["#c9a77c","#e9d3b0","#b8c7a3"]},{from:38,to:46,name:"生けす",rare:"ike",box:{text:"生けす",col:"#4aa3d8"}},{from:46,to:95,name:"厨房前",pal:["#e9d3b0","#f6e7c8","#c9a77c"]},{from:95,to:110,name:"のれん"},{from:110,to:180,name:"駐車場"},{from:180,to:300,name:"となり町"},{from:300,to:450,name:"海"},{from:450,to:1e9,name:"空の向こう",rare:"star"}],
+ endings:{
+  promo:{title:"店長に昇進",text:"どんな酔客も笑顔でさばいたあなたは、春から店長になった。最初にしたのは、まかないを無料に戻すことだった。"},
+  ronpa:{title:"伝票の論客",text:"「あの店員に伝票を見せられたら終わり」。酔客のあいだで噂になり、店はなぜか上品になった。"},
+  slap:{title:"のれんの向こうへ",text:"のれんの外に「暴れるお客様は、空を飛びます」と札が出た。ガラの悪い客は来なくなり、家族連れが増えた。"},
+  mix:{title:"看板店員",text:"耐えるときは耐え、言うときは言う。常連はみんな、あなたのいる日を選んで来るようになった。"},
+  quit:{title:"華麗なる退職",text:"仕事納めの夜、前掛けをきれいにたたんでカウンターに置いた。店員一同の「ありがとうございましたー！」が、背中を押した。"}},
+ stages:[
+ {id:"r1",title:"頼んでねえぞ",w:"酔ったお客",c:"drunk",M0:120,
+  props:[{kind:"desk",text:"伝票\n生ビール ×6\nサイン：ご本人"},{kind:"wall",x:-3.4,text:"ラストオーダー\n22:30",style:"paper"},{kind:"wall",x:0.5,t:2,text:"大将（初代）24歳\n創業 2021年"}],
+  lines:[
+   {t:"おい、【生】【6杯】も【頼んで】ねえぞ！ 【ぼったくり】か！",o:{
+     kyu:"伝票のサイン、全部ご自分で書いてくださってます。",kare:"頼んでないなら、その手のジョッキは何ですか。",hin:"6杯飲んで、記憶だけ置いてきたんですね。",yuto:"確認いたしますので、少々お待ちください。"}},
+   {t:"【俺】は【酔って】ねえ！ 【1杯】しか【飲んで】【ねえ】！",o:{
+     kyu:"1杯なら、伝票のサインが6つあるのはどうしてでしょう。",kare:"酔ってない人は、ジョッキを握ったまま言いません。",hin:"1杯でその顔色。お酒、弱いんですね。",yuto:"失礼いたしました。"}},
+   {t:"この【店】の【常連】だぞ！ 【大将】とは【幼なじみ】なんだ！",o:{
+     kyu:"大将、まだ24歳ですよ。そこの貼り紙のとおり。",kare:"幼なじみなら、大将に言ってツケにしてもらってください。",hin:"幼なじみ。ラストオーダーより古いお付き合いですね。",yuto:"いつもありがとうございます。"}},
+   {t:"【先代】の【話】だよ、【先代】！ 【細かい】【こと】【言う】な！",o:{
+     kyu:"うちは創業2021年、大将が初代です。先代はいません。",kare:"細かいことを言わないと、お会計ができません。",hin:"先代の幼なじみ。話がどんどん遠くなりますね。",yuto:"失礼いたしました。"}},
+   {t:"【金】なら【払う】！ 【半分】【だけ】な！ 【残り】は【サービス】しろ！",o:{
+     kyu:"伝票のサインも、半分だけ消えたりはしません。",kare:"サービスは、ラストオーダーで終わりました。",hin:"半分払ったら、ジョッキも半分お返しします？",yuto:"割引はいたしかねます。"}},
+   {t:"こんな【店】、【二度と】【来ねえ】！ 【口コミ】に【書いて】やる！ 【覚えて】【ろ】！",o:{
+     kyu:"どうぞ。サイン6つの伝票、写真で添えますね。",kare:"書く前に、お会計をどうぞ。",hin:"口コミ、ラストオーダーの時間も書いておいてくださいね。",yuto:"お気をつけてお帰りください。"}}],
+  end:{ronpa:"{who}は伝票のサインを数えて、黙って6杯分払った。そして、もう1杯頼んだ。",calm:"お冷やを出し続けた。{who}は落ち着いて、きっちり6杯分払って帰った。",slap:"{who}はジョッキを握ったまま、のれんをくぐって{dist}m先の{zone}まで飛んでいった。"}},
+ {id:"r2",title:"写真と違う",w:"お客",c:"cust",M0:135,
+  props:[{kind:"wall",x:0.5,text:"特上 海鮮丼 2,980円\n※写真はイメージです"},{kind:"hand",text:"スマホ"},{kind:"desk",t:2,text:"伝票\n海鮮丼（並）\n980円"}],
+  lines:[
+   {t:"ちょっと！ この【海鮮丼】、【写真】と【全然】【違う】じゃない！",o:{
+     kyu:"写真の下に、小さく「イメージです」と書いてあります。",kare:"写真と同じものが欲しいなら、写真を食べてください。",hin:"写真映えしない丼で、すみません。",yuto:"大変失礼いたしました。"}},
+   {t:"【イクラ】が【少ない】！ 【写真】は【山盛り】よ！ 【詐欺】よ！",o:{
+     kyu:"その山盛りの写真、上に「特上」って書いてあります。",kare:"詐欺というなら、値段の欄もよく見てください。",hin:"イクラ、写真のほうから一粒ずつ数えたんですね。",yuto:"盛りつけを確認いたします。"}},
+   {t:"私は【グルメ】【ブロガー】よ！ 【フォロワー】【1万人】！ 【書いたら】【終わり】よ！",o:{
+     kyu:"ご注文は「並」の980円です。写真は2,980円の「特上」です。",kare:"1万人に、何をどう書くつもりですか。",hin:"1万人のフォロワーさん、メニューの写真は見てますかね。",yuto:"ぜひご意見を参考にさせてください。"}},
+   {t:"【並】でも【写真】【どおり】に【出す】のが【誠意】でしょ！",o:{
+     kyu:"写真どおりなら2,980円です。差額の2,000円、いただけます？",kare:"誠意で2,000円は埋まりません。",hin:"誠意って、写真の何割ぶんでしょう。",yuto:"おっしゃるとおりです。"}},
+   {t:"【タダ】に【しなさい】！ 【それか】【特上】に【替えて】！ 【今】【すぐ】！",o:{
+     kyu:"特上に替えるなら、伝票の980円に2,000円足してください。",kare:"どちらもしません。食べたぶんは、お代をいただきます。",hin:"替える前に、丼のほうが先に空になってますね。",yuto:"申し訳ございませんが、いたしかねます。"}},
+   {t:"【星1】【つけて】やる！ 【二度と】【来ない】！ 【写真】も【載せる】から！",o:{
+     kyu:"どうぞ。メニューの写真と「並」の伝票、並べて載せてください。",kare:"どうぞ。一番映えるのは、空になった丼です。",hin:"写真、明るく撮ってくださいね。",yuto:"ご来店ありがとうございました。"}}],
+  end:{ronpa:"{who}は伝票の「並」を見つめ、黙って980円を置いて帰った。丼は空だった。",calm:"イクラを少し足した。{who}は写真を3枚撮り、「並にしては悪くない」と投稿した。",slap:"{who}はスマホを構えたまま、{dist}m先の{zone}まで飛んでいった。いい写真が撮れたらしい。"}},
+ {id:"r3",title:"まかない代",w:"店長",c:"boss",M0:150,
+  props:[{kind:"wall",x:0.5,text:"アルバイト募集\nまかない無料！"},{kind:"mehand",text:"給与明細\nまかない代 −15,000円"},{kind:"wall",x:-1.9,y:1.75,t:2,text:"今月の売上\n前年比 180%",style:"award"}],
+  lines:[
+   {t:"【まかない】【代】、【今月】から【引く】からね。",o:{
+     kyu:"入口の求人、「まかない無料！」って書いてありますけど。",kare:"お金を取るなら、残り物を出さないでください。",hin:"まかない、求人の写真ではもっと豪華でしたね。",yuto:"承知しました。"}},
+   {t:"【無料】は【1年目】まで。【2年目】からは【常識】でしょ。",o:{
+     kyu:"求人のどこにも「1年目まで」とは書いてないです。",kare:"常識なら、最初に言ってください。",hin:"2年目の常識、給与明細で初めて知りました。",yuto:"知りませんでした。"}},
+   {t:"【店】も【苦しい】んだよ。【忘年会】【シーズン】でも【赤字】でさ。",o:{
+     kyu:"厨房の売上表、前年比180%ですけど。",kare:"赤字なのに、新しい車で来てましたよね。",hin:"苦しいお店。給与明細のほうが、よっぽど苦しいです。",yuto:"大変なんですね。"}},
+   {t:"あ、あれは【見込み】！ 【まだ】【確定】じゃ【ない】から！",o:{
+     kyu:"見込みでも180%です。まかない代も、見込みで0円にしておきます。",kare:"確定してから言ってください。",hin:"見込みで赤字。計算が独創的ですね。",yuto:"確定を待ちます。"}},
+   {t:"【文句】【言う】なら【シフト】【減らす】よ？ 【困る】のは【君】だよ。",o:{
+     kyu:"シフトを減らしたら、前年比180%の忘年会シーズンは誰が回すんですか。",kare:"困るのは、ひとりで回すことになる店長のほうです。",hin:"シフトが減ったら、まかないも減りますね。",yuto:"それは困ります。"}},
+   {t:"【わかった】よ！ 【半額】に【する】！ 【それで】【いい】でしょ！ 【ね】！",o:{
+     kyu:"求人どおり、無料でお願いします。",kare:"半額にするなら、店長の車も半額にしてください。",hin:"半額。給与明細に半額シールでも貼ります？",yuto:"ありがとうございます。"}}],
+  end:{ronpa:"店長は売上表を見上げ、黙って給与明細の「まかない代」の行を消した。",calm:"まかない代を払い続けた。春、入口の「まかない無料！」の貼り紙がそっとはがされた。",slap:"店長はキャベツの芯と一緒に、{dist}m先の{zone}まで飛んでいった。"}},
+ {id:"r4",title:"飲み放題の延長",w:"幹事",c:"drunk",M0:150,
+  props:[{kind:"wall",x:0.5,text:"飲み放題 2時間\n延長 30分 1,000円"},{kind:"wall",x:-3.4,text:"21:10",style:"clock"},{kind:"hand",t:2,text:"予約票\n18:30〜20:30"}],
+  lines:[
+   {t:"おい、【飲み放題】【まだ】【終わって】ねえだろ！ 【延長】、【延長】！",o:{
+     kyu:"時計、もう21時10分ですけど。",kare:"とっくに終わってます。お会計です。",hin:"延長するなら、ご自分の肝臓と貼り紙に相談してください。",yuto:"延長は30分1,000円になります。"}},
+   {t:"【幹事】の【俺】が【いい】って【言って】るんだ！ 【タダ】で【延長】な！",o:{
+     kyu:"飲み放題は2時間。延長は有料です。貼り紙のとおり。",kare:"幹事の許可は、店の許可じゃないです。",hin:"太っ腹ですね。時計の針まで太らせて。",yuto:"申し訳ございません。"}},
+   {t:"【予約】は【21時】【まで】って【言った】ぞ！ 【電話】で【確認】した！",o:{
+     kyu:"お手元の予約票、20時半までって書いてありますよ。",kare:"確認したなら、その証拠を見せてください。",hin:"21時、どの時計で確認しました？",yuto:"確認いたします。"}},
+   {t:"【細かい】んだよ！ こっちは【20人】で【来て】やって【る】んだぞ！",o:{
+     kyu:"20人分、予約票どおり18時半から2時間。ありがとうございました。",kare:"20人で来て、20人でお帰りください。",hin:"20人の前で値切る幹事さん。時計も見てますよ。",yuto:"ご利用ありがとうございます。"}},
+   {t:"【二次会】も【ここ】に【する】から！ 【な】？ 【サービス】【しろ】よ！",o:{
+     kyu:"二次会も飲み放題なら、新しく2時間からです。延長料金とは別で。",kare:"サービスは、二次会をよそでやっていただくことです。",hin:"二次会の幹事は、どなたかに交代してあげてください。",yuto:"二次会のご予約、承ります。"}},
+   {t:"【覚えて】【ろ】！ 【会社】の【忘年会】、【来年】から【ここ】【使わ】【ねえ】から！",o:{
+     kyu:"来年の予約票、時間はよく見て書いてくださいね。",kare:"ありがとうございます。来年は静かに年が越せます。",hin:"来年も幹事なら、延長料金の貼り紙も覚えておいてください。",yuto:"またのご来店をお待ちしております。"}}],
+  end:{ronpa:"{who}は予約票の時間を読み直し、20人分の延長料金をこっそり自分の財布から払った。",calm:"延長料金をお願いし続けた。20人が1,000円ずつ出しあうなか、{who}だけが小銭を探していた。",slap:"{who}は予約票と一緒に、{dist}m先の{zone}まで飛んでいった。二次会は自然に解散した。"}},
+ {id:"r5",title:"半額クーポン",w:"お客",c:"cust",M0:165,
+  props:[{kind:"wall",x:0.5,text:"クーポンは公式アプリのみ\nSNSの画像は使えません"},{kind:"hand",text:"スマホ\n全品半額クーポン"},{kind:"desk",t:2,text:"クーポン拡大\nとりあえず酒場 駅前店\n期限 2024.3.31"}],
+  lines:[
+   {t:"【SNS】の【クーポン】！ 【全品】【半額】でしょ！ 【ほら】！",o:{
+     kyu:"当店のクーポンは公式アプリだけです。後ろの貼り紙に。",kare:"全品半額なら、うちはもう潰れてます。",hin:"SNSの夢、スマホの画面ごとありがとうございます。",yuto:"確認いたしますので、少々お待ちください。"}},
+   {t:"【アプリ】も【SNS】も【同じ】でしょ！ 【屁理屈】【言わない】で！",o:{
+     kyu:"貼り紙に「SNSの画像は使えません」とも書いてあります。",kare:"屁理屈は、半額を当然と思うほうです。",hin:"同じだったら楽なんですけど。スマホもそう言ってます？",yuto:"申し訳ございません。"}},
+   {t:"【友だち】は【ここ】で【使えた】って！ 【写真】も【ある】のよ！",o:{
+     kyu:"拡大すると、店名が「とりあえず酒場 駅前店」。うちじゃないです。",kare:"お友だちが行ったの、たぶん別のお店です。",hin:"お友だちの写真、スマホで拡大してみてください。楽しいですよ。",yuto:"確認いたします。"}},
+   {t:"【店名】なんて【似た】【ような】【もん】でしょ！ 【居酒屋】は【居酒屋】よ！",o:{
+     kyu:"それに有効期限、2024年3月で切れてます。",kare:"似たようなもんなら、似たようなお店に行ってください。",hin:"居酒屋は居酒屋。スマホはスマホ。名言ですね。",yuto:"ご期待に沿えず申し訳ございません。"}},
+   {t:"【期限】なんて【関係ない】！ こっちは【客】よ！ 【半額】に【しなさい】！ 【今】【すぐ】！",o:{
+     kyu:"期限切れの、よそのお店の半額は、今日のうちでは使えません。",kare:"客なら、正規の値段でどうぞ。",hin:"勢いだけは、期限が切れてませんね。",yuto:"定価でのご案内となります。"}},
+   {t:"【ネット】に【書く】わよ！ この【店】は【客】を【だます】って！ 【いい】の!?",o:{
+     kyu:"どうぞ。クーポンの画像を拡大して、店名と期限も一緒に。",kare:"どうぞ。読んだ人がどう思うかは、お任せします。",hin:"書くとき、クーポンの画面もきれいに撮ってくださいね。",yuto:"ご意見として承ります。"}}],
+  end:{ronpa:"{who}はクーポンを拡大して店名を読み、そっとスマホをしまった。そして定価で、だし巻き卵を追加した。",calm:"定価でお会計をお願いした。{who}は「次は使えるようにしといて」と言って、満腹で帰っていった。",slap:"{who}は期限切れのクーポンと一緒に、{dist}m先の{zone}まで飛んでいった。"}}
+ ]},
+];
+const COMING=[["看護師・介護","🩺"],["配送","🚚"]];
+const ASK_LINK=true; // ふりーむ・CrazyGames 版では false（外部への誘導なし）
+const DRAW="言いたいことは言えた。{who}はぶつぶつ言いながら帰っていった。";
+const RARES={
+ wagon:{id:"z_wagon",lv:"まれ",title:"半額の人",text:"吹っ飛んだ{who}が値引きワゴンに着地。おでこに半額シールがペタッ。「半額の人」として、この店の伝説になった。",short:"{who}が値引きワゴンに着地して半額に"},
+ oden:{id:"z_oden",lv:"まれ",title:"おでんの人",text:"吹っ飛んだ{who}がおでん鍋の前に着地。湯気の向こうで我に返り、なぜか大根を1つ買って帰った。",short:"{who}がおでん鍋に着地して大根を買った"},
+ shred:{id:"z_shred",lv:"まれ",title:"細切り",text:"吹っ飛んだ{who}がシュレッダーの上に着地。マフラーの先だけ、きれいに細切りになった。",short:"{who}のマフラーがシュレッダーで細切りに"},
+ copy:{id:"z_copy",lv:"まれ",title:"100部",text:"吹っ飛んだ{who}がコピー機に着地。スタートボタンが押され、{who}の顔が100部コピーされた。",short:"{who}の顔がコピー機で100部"},
+ ike:{id:"z_ike",lv:"まれ",title:"本日のおすすめ",text:"吹っ飛んだ{who}が生けすに着地。黒板の「本日のおすすめ」に、なぜか{who}の名前が書き足された。",short:"{who}が生けすに落ちて本日のおすすめに"},
+ star:{id:"z_star",lv:"ごくまれ",title:"お星さま",text:"{who}は空の向こうまで飛んでいき、キラッと光って星になった。今夜は少し明るい。",short:"{who}が星になった"},
+ ceo:{id:"z_ceo",lv:"ごくまれ",title:"社長に直撃",text:"吹っ飛んだ{who}が、視察中の社長に直撃した。社長「…目が覚めた」。全社員に冬のボーナスが出た。",short:"吹っ飛んだ{who}が社長に直撃→全社にボーナス"},
+ limit:{id:"z_limit",lv:"まれ",title:"我慢の限界",text:"ストレスがあふれた。気づいたときには、右手がもう動いていた。",short:"ストレスの限界で手が出た"},
+ pech:{id:"z_pech",lv:"まれ",title:"ペチッ",text:"元気な相手に溜めずに出したビンタは、ペチッと鳴っただけだった。{who}はきょとんとしている。",short:"ビンタがペチッと鳴っただけ"},
+ sweep:{id:"z_sweep",lv:"まれ",title:"完封",text:"受けはすべてジャスト、返しはすべて急所。{who}は何ひとつ言い返せなかった。まわりから拍手が起きた。",short:"ノーミス・急所だけで{who}を完封"}
+};
+
+/* ===================== 道具 ===================== */
+const $=s=>document.querySelector(s), rnd=Math.random, pick=a=>a[Math.floor(rnd()*a.length)];
+const fill=(t,o)=>t.replace(/\{(\w+)\}/g,(m,k)=>o[k]??m), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const SAVE_KEY="sukkiri_v4"; // v5 も同じ（スーパー編の記録を引き継ぐ）
+const save={d:null,
+ load(){try{this.d=JSON.parse(localStorage.getItem(SAVE_KEY)||"{}")}catch(e){this.d={}} this.d.st=this.d.st||{}; this.d.je=this.d.je||{}; this.d.rr=this.d.rr||[]; return this.d},
+ put(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(this.d))}catch(e){}},
+ stage(id){return this.d.st[id]=this.d.st[id]||{best:null,ends:[]}}};
+save.load();
+const RANKV={S:3,A:2,B:1};
+function show(id){document.querySelectorAll(".screen").forEach(e=>e.classList.toggle("on",e.id===id))}
+
+/* 音 */
+let AC=null,soundOn=true;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}} if(AC&&AC.state==="suspended")AC.resume(); return AC}
+function tone(f,d,type="sine",v=.15,w=0,sl=0){const c=ac();if(!c||!soundOn)return;const t=c.currentTime+w,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(sl)o.frequency.exponentialRampToValueAtTime(sl,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d)}
+function noise(d,v=.4,hp=1200,w=0){const c=ac();if(!c||!soundOn)return;const t=c.currentTime+w,b=c.createBuffer(1,Math.max(1,c.sampleRate*d|0),c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(rnd()*2-1)*Math.pow(1-i/a.length,3);const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type="highpass";f.frequency.value=hp;const g=c.createGain();g.gain.value=v;s.connect(f).connect(g).connect(c.destination);s.start(t)}
+const SFX={
+ tick(){tone(1100+rnd()*200,.025,"square",.025)}, tap(){tone(660,.06,"triangle",.08)},
+ shoot(){tone(300,.12,"sawtooth",.05,0,500)},
+ just(){tone(880,.08,"square",.1);tone(1320,.18,"triangle",.1,.05)}, good(){tone(660,.12,"triangle",.1)},
+ miss(){tone(150,.25,"sawtooth",.12,0,80);noise(.12,.2,400)},
+ crit(){tone(180,.12,"square",.16,0,90);[784,988,1319].forEach((f,i)=>tone(f,.25,"triangle",.12,.1+i*.07));noise(.3,.2,2500,.05)},
+ ret(){tone(240,.1,"square",.12,0,120);tone(420,.15,"triangle",.08,.1)},
+ fuel(){tone(120,.4,"sawtooth",.12,0,240);noise(.4,.15,800)},
+ slap(p){noise(.2,.8,800);tone(200,.25,"square",.14,0,50);noise(.6,.1+p*.12,3500,.12)},
+ pech(){tone(900,.05,"triangle",.1)},
+ bounce(){tone(140,.1,"sine",.18,0,70);noise(.06,.2,600)},
+ oku(){[784,659,523,392].forEach((f,i)=>tone(f,.35,"sine",.12,i*.35))},
+ rare(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,.35,"triangle",.12,i*.09))},
+ ultra(){[523,659,784,1047,784,1047,1319,1568].forEach((f,i)=>tone(f,.4,"square",.07,i*.1))},
+ end(){[392,523,659,784].forEach((f,i)=>tone(f,.3,"triangle",.1,i*.12))}
+};
+
+/* ===================== ピクトグラム ===================== */
+// 角度: 0=真下、正=前（向いている側）
+const POSES={
+ stand:t=>({tor:0,la:[.28,.1],ra:[-.28,-.1],ll:[.17,.05],rl:[-.17,-.05]}),
+ idle:t=>{const s=Math.sin(t*2.2)*.04;return{tor:s,la:[.28+s,.1],ra:[-.28+s,-.1],ll:[.17,.05],rl:[-.17,-.05]}},
+ angry:t=>{const s=Math.sin(t*14)*.22;return{tor:.08,la:[2.5+s,2.9+s],ra:[-.7,.4],ll:[.25,.1],rl:[-.22,-.08]}},
+ point:t=>{const s=Math.sin(t*10)*.1;return{tor:.1,la:[1.5+s,1.55+s],ra:[-.6,.3],ll:[.25,.1],rl:[-.2,-.08]}},
+ shock:t=>({tor:-.28,la:[2.5,2.2],ra:[-2.5,-2.2],ll:[.35,.2],rl:[-.3,-.18]}),
+ dizzy:t=>{const s=Math.sin(t*5)*.2;return{tor:-.15+s,la:[.6,.3],ra:[-.6,-.3],ll:[.3+s*.5,.1],rl:[-.3+s*.5,-.1]}},
+ flail:t=>{const s=Math.sin(t*25);return{tor:0,la:[2+s*.6,1+s],ra:[-2.2-s*.6,-1.2-s],ll:[.9-s*.4,-.3],rl:[-.9+s*.4,.4]}},
+ brace:t=>{const s=(rnd()-.5)*.06;return{tor:-.05+s,la:[1.2,2.4],ra:[.9,2.6],ll:[.32,.1],rl:[-.3,-.1],crouch:.06}},
+ hit:t=>({tor:-.35,la:[-.6,-.3],ra:[-.9,-.5],ll:[.35,.1],rl:[-.15,-.05]}),
+ bow:t=>({tor:.95,la:[.85,.85],ra:[.75,.75],ll:[.05,0],rl:[-.05,0]}),
+ slap:t=>({tor:.28,la:[1.75,1.6],ra:[-.5,-.2],ll:[.5,.2],rl:[-.35,-.1]}),
+ windup:t=>({tor:-.22,la:[-1.9,-1.3],ra:[.3,.1],ll:[.22,.1],rl:[-.3,-.1]}),
+ retort:t=>({tor:.18,la:[1.45,1.5],ra:[-.5,-.2],ll:[.35,.1],rl:[-.3,-.1]}),
+ think:t=>({tor:.04,la:[2.6,1.2],ra:[-.2,-.05],ll:[.17,.05],rl:[-.17,-.05]}),
+ walk:t=>{const s=Math.sin(t*9)*.5;return{tor:.06,la:[s*.7,s*.7+.2],ra:[-s*.7,-s*.7+.2],ll:[s,s-.2],rl:[-s,-s-.2]}},
+ run:t=>{const s=Math.sin(t*16)*.8;return{tor:.35,la:[s,s+1],ra:[-s,-s+1],ll:[s,s-.6],rl:[-s,-s-.6]}},
+ cheer:t=>{const s=Math.sin(t*12)*.22;return{tor:0,la:[2.8+s,3+s],ra:[-2.8-s,-3-s],ll:[.15,0],rl:[-.15,0]}},
+ lie:t=>({tor:0,la:[1.5,1.5],ra:[-1.5,-1.5],ll:[.3,.3],rl:[-.3,-.3]})
+};
+const L={leg:.39,leg2:.37,tor:.55,arm:.31,arm2:.29,head:.2,w:.19};
+function drawPicto(ctx,x,y,u,poseName,t,col,o={}){
+  const f=o.face||1, P=POSES[poseName](t), cr=(P.crouch||0)*u;
+  ctx.save(); ctx.translate(x,y);
+  if(!o.noShadow&&!o.rot){ctx.fillStyle="#0000001c";ctx.beginPath();ctx.ellipse(0,0,u*.34,u*.07,0,0,6.29);ctx.fill()}
+  if(o.rot){ctx.translate(0,-u*.85);ctx.rotate(o.rot);ctx.translate(0,u*.85)}
+  ctx.globalAlpha=o.alpha??1;
+  ctx.lineCap="round"; ctx.lineJoin="round"; ctx.strokeStyle=col; ctx.fillStyle=col;
+  const W=u*L.w, hip=[0,-(L.leg+L.leg2)*u+cr];
+  const seg=(p,a,len)=>[p[0]+Math.sin(a)*len*u*f,p[1]+Math.cos(a)*len*u];
+  const limb=(p,a,l1,l2,w)=>{const k=seg(p,a[0],l1),e=seg(k,a[1],l2);ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(k[0],k[1]);ctx.lineTo(e[0],e[1]);ctx.stroke();return{k,e}};
+  const sh=[hip[0]+Math.sin(P.tor)*L.tor*u*f,hip[1]-Math.cos(P.tor)*L.tor*u];
+  // 奥の手足
+  const back=o.backCol||shade(col,-.12); ctx.strokeStyle=back;
+  limb(hip,P.rl,L.leg,L.leg2,W); const armB=limb(sh,P.ra,L.arm,L.arm2,W*.92);
+  ctx.strokeStyle=col;
+  // 胴
+  ctx.lineWidth=W*1.75; ctx.beginPath(); ctx.moveTo(hip[0],hip[1]-u*.02); ctx.lineTo(sh[0],sh[1]+u*.04); ctx.stroke();
+  // 服の飾り（胴の向きに合わせる）
+  const ang=Math.atan2(sh[0]-hip[0],-(sh[1]-hip[1]));
+  if(o.apron||o.tie){ ctx.save(); ctx.translate(hip[0],hip[1]); ctx.rotate(ang);
+    const Tl=L.tor*u;
+    if(o.apron){ // 胸当て＋前掛け＋肩ひも（前から見たエプロン）
+      ctx.fillStyle=o.apron;
+      rr(ctx,-u*.15,-Tl*.86,u*.3,Tl*.86,u*.05); ctx.fill();
+      ctx.fillRect(-u*.19,-u*.04,u*.38,u*.26);
+      ctx.strokeStyle=o.apron; ctx.lineWidth=u*.035;
+      ctx.beginPath(); ctx.moveTo(-u*.12,-Tl*.84); ctx.lineTo(-u*.08,-Tl*1.04); ctx.moveTo(u*.12,-Tl*.84); ctx.lineTo(u*.08,-Tl*1.04); ctx.stroke();
+      ctx.fillStyle="#ffffffcc"; rr(ctx,-u*.08,-Tl*.42,u*.16,u*.09,u*.02); ctx.fill(); // ポケット
+      ctx.fillStyle="#fff"; rr(ctx,u*.03,-Tl*.8,u*.1,u*.06,u*.015); ctx.fill(); // 名札
+    }
+    if(o.tie){ ctx.fillStyle="#fff"; ctx.beginPath(); ctx.moveTo(-u*.08,-Tl*1.02); ctx.lineTo(u*.08,-Tl*1.02); ctx.lineTo(0,-Tl*.82); ctx.fill();
+      ctx.fillStyle=o.tie; ctx.beginPath(); ctx.moveTo(-u*.035,-Tl*.95); ctx.lineTo(u*.035,-Tl*.95); ctx.lineTo(u*.055,-Tl*.4); ctx.lineTo(0,-Tl*.3); ctx.lineTo(-u*.055,-Tl*.4); ctx.closePath(); ctx.fill() }
+    ctx.restore(); ctx.strokeStyle=col; }
+  // 手前の手足
+  limb(hip,P.ll,L.leg,L.leg2,W); const armF=limb(sh,P.la,L.arm,L.arm2,W*.92);
+  // 頭
+  const hd=[sh[0]+Math.sin(P.tor)*(L.head+.15)*u*f,sh[1]-Math.cos(P.tor)*(L.head+.15)*u];
+  ctx.fillStyle=col; ctx.beginPath(); ctx.arc(hd[0],hd[1],L.head*u,0,6.29); ctx.fill();
+  if(o.item==="basket") basket(ctx,armB.e[0],armB.e[1],u,col);
+  if(o.item==="phone"){ ctx.save(); ctx.translate(hd[0]+u*.17*f,hd[1]+u*.02); ctx.rotate(.35*f); ctx.fillStyle="#2b2320"; rr(ctx,-u*.05,-u*.17,u*.1,u*.34,u*.04); ctx.fill(); ctx.fillStyle="#7cd1a0"; ctx.fillRect(-u*.03,-u*.12,u*.06,u*.16); ctx.restore() }
+  if(o.item==="mug"){ const hx=armB.e[0],hy=armB.e[1]; ctx.save(); ctx.fillStyle="#f2b632"; rr(ctx,hx-u*.09,hy-u*.18,u*.18,u*.24,u*.03); ctx.fill(); ctx.fillStyle="#fff"; rr(ctx,hx-u*.1,hy-u*.24,u*.2,u*.08,u*.04); ctx.fill(); ctx.strokeStyle="#c9971a"; ctx.lineWidth=u*.03; ctx.beginPath(); ctx.arc(hx+u*.1,hy-u*.06,u*.06,-1.4,1.4); ctx.stroke(); ctx.restore() }
+  if(o.headset){ ctx.save(); ctx.strokeStyle="#2b2320"; ctx.lineWidth=u*.035; ctx.beginPath(); ctx.arc(hd[0],hd[1],L.head*u*1.12,Math.PI*1.05,Math.PI*1.95); ctx.stroke();
+    ctx.fillStyle="#2b2320"; ctx.beginPath(); ctx.arc(hd[0]+L.head*u*.95*f,hd[1]+u*.02,u*.055,0,6.29); ctx.fill(); ctx.beginPath(); ctx.moveTo(hd[0]+L.head*u*.95*f,hd[1]+u*.05); ctx.quadraticCurveTo(hd[0]+u*.3*f,hd[1]+u*.2,hd[0]+u*.1*f,hd[1]+u*.17); ctx.stroke(); ctx.restore() }
+  // 漫符
+  if(o.mark==="anger") anger(ctx,hd[0]+u*.2*f,hd[1]-u*.2,u*.12,t);
+  if(o.mark==="sweat") sweat(ctx,hd[0]-u*.26*f,hd[1]-u*.02,u);
+  if(o.mark==="steam") steam(ctx,hd[0],hd[1],u,t);
+  if(o.mark==="dizzy"){ for(let i=0;i<3;i++){const a=t*4+i*2.09; ctx.fillStyle="#f2b632"; ctx.font=`900 ${u*.16}px sans-serif`; ctx.textAlign="center"; ctx.fillText("★",hd[0]+Math.cos(a)*u*.28,hd[1]-u*.3+Math.sin(a)*u*.07)} }
+  if(o.card) handCard(ctx,armF.e[0],armF.e[1],u,o.card);
+  if(o.label){ctx.font=`900 ${u*.17}px sans-serif`;ctx.textAlign="center";ctx.fillStyle="#2b2320";ctx.fillText(o.label,hd[0],hd[1]-u*.34)}
+  ctx.restore();
+  return {head:[x+hd[0],y+hd[1]],chest:[x+(sh[0]+hip[0])/2,y+(sh[1]+hip[1])/2]};
+}
+function shade(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const m=v=>clamp(Math.round(v+(k<0?v*k:(255-v)*k)),0,255);return `rgb(${m(r)},${m(g)},${m(b)})`}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function basket(ctx,hx,hy,u,col){ctx.save();ctx.strokeStyle=shade(col,-.25);ctx.lineWidth=u*.04;ctx.beginPath();ctx.arc(hx,hy+u*.13,u*.12,Math.PI,0);ctx.stroke();
+  ctx.fillStyle="#7cb85b";ctx.beginPath();ctx.arc(hx-u*.06,hy+u*.13,u*.07,0,6.29);ctx.fill();ctx.fillStyle="#f2b632";ctx.fillRect(hx+u*.01,hy+u*.05,u*.09,u*.1);
+  ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(hx-u*.19,hy+u*.13);ctx.lineTo(hx+u*.19,hy+u*.13);ctx.lineTo(hx+u*.15,hy+u*.36);ctx.lineTo(hx-u*.15,hy+u*.36);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.lineWidth=u*.025;ctx.beginPath();ctx.moveTo(hx-u*.17,hy+u*.24);ctx.lineTo(hx+u*.17,hy+u*.24);ctx.stroke();ctx.restore()}
+function handCard(ctx,hx,hy,u,text){const lines=text.split("\n");ctx.save();ctx.font=`900 ${u*.12}px sans-serif`;const w=Math.max(...lines.map(l=>ctx.measureText(l).width))+u*.16,h=lines.length*u*.15+u*.1;
+  ctx.translate(hx,hy-h*.5);ctx.rotate(-.06);ctx.fillStyle="#fffdf3";ctx.strokeStyle="#2b2320";ctx.lineWidth=u*.025;rr(ctx,-w/2,-h/2,w,h,u*.03);ctx.fill();ctx.stroke();
+  ctx.fillStyle="#2b2320";ctx.textAlign="center";ctx.textBaseline="middle";lines.forEach((l,i)=>ctx.fillText(l,0,-h/2+u*.05+u*.075+i*u*.15));ctx.restore()}
+function anger(ctx,x,y,r,t){const s=1+Math.sin(t*12)*.15;ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.strokeStyle="#e2302a";ctx.lineWidth=r*.4;ctx.lineCap="round";
+  for(let i=0;i<4;i++){ctx.rotate(Math.PI/2);ctx.beginPath();ctx.moveTo(r*.25,-r);ctx.quadraticCurveTo(r*.3,-r*.3,r,-r*.25);ctx.stroke()}ctx.restore()}
+function sweat(ctx,sx,sy,u){ctx.fillStyle="#6fb6e8";ctx.beginPath();ctx.moveTo(sx,sy-u*.1);ctx.quadraticCurveTo(sx+u*.07,sy+u*.03,sx,sy+u*.05);ctx.quadraticCurveTo(sx-u*.07,sy+u*.03,sx,sy-u*.1);ctx.fill()}
+function steam(ctx,x,y,u,t){ctx.save();ctx.strokeStyle="#ffffffdd";ctx.lineWidth=u*.045;for(let i=0;i<3;i++){const ph=(t*1.6+i/3)%1;ctx.globalAlpha=1-ph;ctx.beginPath();ctx.arc(x+(i-1)*u*.15,y-u*.32-ph*u*.45,u*.05+ph*u*.05,0,6.29);ctx.stroke()}ctx.restore()}
+
+/* ===================== 舞台 ===================== */
+const cv=$("#cv"), ctx=cv.getContext("2d"); let W=0,H=0,DPR=1,U=100,PX=40,GY=0;
+const X0=()=>W*.22, XO=()=>W*.73, MEM=-5.2;
+function resize(){const r=$("#stage").getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;
+  U=clamp(Math.min(H*.24,W*.25),56,112); PX=(XO()-X0())/5.2; GY=Math.min(H-22,H*.6+U*1.15)}
+window.addEventListener("resize",resize);
+const propOn=p=>!p.t||(K&&K.turn>=p.t);
+function furniture(toX,mL,mR,SC){ const f=SC.furn||"shelf";
+  for(let m=Math.floor(Math.max(-30,mL)/6)*6;m<Math.min(95,mR);m+=6){
+    const x=toX(m), z=zoneAt(m+.1); if(!z||z.box) continue;
+    const pal=z.pal||["#6fa8d9","#f19b9b","#e9e2d6","#e47c7c"], sw=6*PX-8, h=k=>pal[(k+Math.abs(m))%pal.length];
+    if(f==="shelf"){
+      ctx.fillStyle="#d3bf9f"; rr(ctx,x,GY-U*1.25,sw,U*1.25,U*.04); ctx.fill();
+      for(let r=0;r<3;r++){ ctx.fillStyle="#bea886"; ctx.fillRect(x,GY-U*1.25+r*U*.42+U*.38,sw,U*.04);
+        for(let k=0;k<5;k++){ ctx.fillStyle=pal[(k+r+Math.abs(m))%pal.length]; rr(ctx,x+5+k*(sw-10)/5,GY-U*1.25+r*U*.42+U*.13,(sw-10)/5-5,U*.25,U*.03); ctx.fill() } } }
+    else if(f==="desk"||f==="booth"){
+      if(f==="booth"){ ctx.fillStyle=h(0); rr(ctx,x,GY-U*1.25,sw,U*.75,U*.04); ctx.fill(); ctx.fillStyle="#0001"; for(let k=1;k<3;k++) ctx.fillRect(x+k*sw/3,GY-U*1.25,2,U*.75) }
+      ctx.fillStyle="#b9a58a"; ctx.fillRect(x,GY-U*.55,sw,U*.07); ctx.fillRect(x+4,GY-U*.5,U*.05,U*.5); ctx.fillRect(x+sw-4-U*.05,GY-U*.5,U*.05,U*.5);
+      for(let k=0;k<2;k++){ const mx=x+sw*(.18+k*.45); ctx.fillStyle="#2b2320"; rr(ctx,mx,GY-U*.95,U*.5,U*.34,U*.03); ctx.fill(); ctx.fillStyle=h(k+1); ctx.fillRect(mx+U*.04,GY-U*.91,U*.42,U*.26); ctx.fillStyle="#2b2320"; ctx.fillRect(mx+U*.22,GY-U*.61,U*.06,U*.06);
+        if(f==="desk"&&(Math.abs(m)+k)%3===0){ ctx.fillStyle="#fffef6"; ctx.fillRect(mx+U*.55,GY-U*.8,U*.22,U*.25); ctx.fillStyle="#e9e2d6"; ctx.fillRect(mx+U*.57,GY-U*.86,U*.22,U*.06) } } }
+    else if(f==="table"){
+      for(let k=0;k<2;k++){ const tx=x+sw*(.08+k*.5), tw=sw*.38;
+        ctx.fillStyle="#9a6b45"; ctx.fillRect(tx-U*.1,GY-U*.62,U*.06,U*.62); ctx.fillRect(tx+tw+U*.04,GY-U*.62,U*.06,U*.62); ctx.fillRect(tx-U*.14,GY-U*.62,U*.22,U*.05); ctx.fillRect(tx+tw-U*.08,GY-U*.62,U*.22,U*.05);
+        ctx.fillStyle=h(k); ctx.fillRect(tx,GY-U*.5,tw,U*.06); ctx.fillStyle="#7d5434"; ctx.fillRect(tx+tw*.45,GY-U*.44,U*.06,U*.44);
+        ctx.fillStyle="#fff"; ctx.beginPath(); ctx.ellipse(tx+tw*.3,GY-U*.53,U*.13,U*.04,0,0,6.29); ctx.fill(); ctx.fillStyle="#f2b632"; rr(ctx,tx+tw*.65,GY-U*.72,U*.12,U*.2,U*.02); ctx.fill() }
+      if(Math.abs(m)%12===0){ ctx.fillStyle="#e2553f"; ctx.beginPath(); ctx.ellipse(x+sw*.5,GY-U*2.1,U*.16,U*.22,0,0,6.29); ctx.fill(); ctx.fillStyle="#2b2320"; ctx.fillRect(x+sw*.5-U*.02,GY-U*2.42,U*.04,U*.1) } }
+  } }
+function zoneAt(m){return JOB.zones.find(z=>m>=z.from&&m<z.to)}
+function signCard(x,y,text,style,u){ // 壁の貼り紙など
+  const lines=text.split("\n"); ctx.save(); ctx.font=`900 ${u*.15}px sans-serif`;
+  const w=Math.max(...lines.map(l=>ctx.measureText(l).width))+u*.26, h=lines.length*u*.2+u*.16;
+  if(style==="clock"){ const r=u*.34; ctx.fillStyle="#fff"; ctx.strokeStyle="#2b2320"; ctx.lineWidth=u*.05; ctx.beginPath(); ctx.arc(x,y,r,0,6.29); ctx.fill(); ctx.stroke();
+    ctx.fillStyle="#2b2320"; ctx.font=`900 ${u*.17}px sans-serif`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(text,x,y); ctx.restore(); return }
+  ctx.fillStyle=style==="award"?"#ffe7a3":style==="cal"?"#fff":style==="map"?"#eaf4ff":style==="paper"?"#fffef6":"#fff7d6"; ctx.strokeStyle="#2b2320"; ctx.lineWidth=u*.03;
+  rr(ctx,x-w/2,y-h/2,w,h,u*.03); ctx.fill(); ctx.stroke();
+  if(style==="cal"){ctx.fillStyle="#e2553f";ctx.fillRect(x-w/2,y-h/2,w,u*.09)}
+  ctx.fillStyle="#c0392b"; ctx.beginPath(); ctx.arc(x,y-h/2+u*.02,u*.035,0,6.29); ctx.fill();
+  ctx.fillStyle="#2b2320"; ctx.textAlign="center"; ctx.textBaseline="middle";
+  lines.forEach((l,i)=>ctx.fillText(l,x,y-h/2+u*.08+u*.1+i*u*.2+(style==="cal"?u*.04:0))); ctx.restore()}
+function drawWorld(){
+  const toX=m=>XO()+(m-cam)*PX, mL=cam-XO()/PX-2, mR=cam+(W-XO())/PX+2, top=-camY-20, full=GY+camY+20, SC=JOB.scene||{};
+  ctx.fillStyle=SC.wall||"#f6ead7"; ctx.fillRect(0,top,W,full);
+  // 壁の帯
+  ctx.fillStyle=SC.band||"#efdfc6"; ctx.fillRect(0,GY-U*1.55,W,U*.12);
+  // 屋外
+  const exitX=toX(95);
+  if(exitX<W){ ctx.fillStyle="#bfe3f5"; ctx.fillRect(Math.max(0,exitX),top,W,full);
+    for(let m=Math.floor(Math.max(110,mL)/23)*23;m<mR;m+=23){const x=toX(m)+((m*37)%50),y=GY-U*2.6-((m*13)%40); ctx.fillStyle="#ffffffcc"; ctx.beginPath(); ctx.arc(x,y,U*.3,0,6.29); ctx.arc(x+U*.35,y,U*.38,0,6.29); ctx.arc(x+U*.75,y,U*.28,0,6.29); ctx.fill()}
+    for(let m=Math.floor(Math.max(110,mL)/9)*9;m<mR;m+=9){ if(m<110) continue; const x=toX(m);
+      if(m>=450){ ctx.fillStyle="#1d2340"; ctx.fillRect(x,top,9*PX+1,full); ctx.fillStyle="#fff"; for(let k=0;k<6;k++) ctx.fillRect(x+((m*7+k*53)%(9*PX)),GY-U*.6-((m*11+k*97)%(GY+camY)),3,3) }
+      else if(m>=300){ ctx.fillStyle="#4aa3d8"; ctx.fillRect(x,GY-U*.5,9*PX+1,U*.5); ctx.fillStyle="#fff"; ctx.fillRect(x+((m*13)%(9*PX)),GY-U*.42,U*.3,U*.04) }
+      else if(m>=180){ ctx.fillStyle=["#e8c39a","#d9a7a0","#b8c7a3"][Math.abs(m/9|0)%3]; ctx.fillRect(x,GY-U*.9,U*.8,U*.9); ctx.fillStyle="#8a5a44"; ctx.beginPath(); ctx.moveTo(x-U*.08,GY-U*.9); ctx.lineTo(x+U*.4,GY-U*1.25); ctx.lineTo(x+U*.88,GY-U*.9); ctx.fill(); ctx.fillStyle="#fff8"; ctx.fillRect(x+U*.15,GY-U*.7,U*.18,U*.18) }
+      else { ctx.fillStyle=["#e2553f","#3c6fd1","#f2b632","#7d8794"][Math.abs(m/9|0)%4]; rr(ctx,x,GY-U*.34,U*.78,U*.25,U*.06); ctx.fill(); rr(ctx,x+U*.14,GY-U*.5,U*.46,U*.2,U*.06); ctx.fill();
+        ctx.fillStyle="#2b2320"; ctx.beginPath(); ctx.arc(x+U*.16,GY-U*.08,U*.08,0,6.29); ctx.arc(x+U*.62,GY-U*.08,U*.08,0,6.29); ctx.fill() } } }
+  // 高いところの雲（高く飛んだときの目印）
+  for(let k=1;k<400;k++){ const yy=GY-U*(3.2+k*2.4); if(yy> -camY+H+U) continue; if(yy< -camY-U*2) break;
+    for(let m=Math.floor(mL/16)*16;m<mR;m+=16){ const x=toX(m+((k*7+m)%11)), y=yy+((Math.abs(m)*13+k*29)%40);
+      ctx.fillStyle="#ffffffb0"; ctx.beginPath(); ctx.arc(x,y,U*.25,0,6.29); ctx.arc(x+U*.3,y-U*.06,U*.32,0,6.29); ctx.arc(x+U*.62,y,U*.24,0,6.29); ctx.fill() }
+    if(k%5===0){ ctx.font=`800 ${U*.13}px sans-serif`; ctx.fillStyle="#0005"; ctx.textAlign="left"; ctx.fillText(`高さ ${Math.round((GY-yy)/PX)}m`,8,yy) } }
+  // 柱とポスター
+  for(let m=Math.floor(mL/12)*12;m<Math.min(95,mR);m+=12){const x=toX(m)+U*1.2; ctx.fillStyle="#efe0c8"; ctx.fillRect(x-U*.1,top,U*.2,full);
+    for(let h=3.2;h*U<GY+camY;h+=2.4){ const y=GY-U*h-U*.9; ctx.fillStyle=["#e2553f","#3c6fd1","#f2b632","#3f9a6b"][(Math.abs(m)/12+Math.round(h))%4|0]; rr(ctx,x+U*.3,y,U*.66,U*.86,U*.04); ctx.fill(); ctx.fillStyle="#fff"; ctx.fillRect(x+U*.4,y+U*.14,U*.46,U*.09); ctx.fillRect(x+U*.4,y+U*.3,U*.3,U*.07)} }
+  // 照明
+  for(let m=Math.floor(mL/7)*7;m<Math.min(95,mR);m+=7){const x=toX(m); ctx.fillStyle="#e6d8c2"; ctx.fillRect(x,GY-U*3.5,U*.7,U*.07); ctx.fillStyle="#fffbe8"; ctx.fillRect(x+U*.05,GY-U*3.43,U*.6,U*.05)}
+  furniture(toX,mL,mR,SC);
+  // 横断幕
+  {const x=toX(-2.6)-U*1.6; if(x<W&&x>-W*2){ ctx.fillStyle=SC.bannerCol||"#e2553f"; rr(ctx,x,GY-U*3.34,U*3.2,U*.42,U*.04); ctx.fill(); ctx.fillStyle="#fff"; ctx.font=`900 ${U*.24}px sans-serif`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(SC.banner||"年末大売り出し",x+U*1.6,GY-U*3.13)}}
+  // 吊り看板（区画）
+  JOB.zones.forEach(z=>{ if(z.from<0||z.from>900) return; const x=toX(z.from); if(x<-260||x>W+50) return;
+    ctx.font=`900 ${U*.16}px sans-serif`; const tw=ctx.measureText(z.name).width+U*.24, ty=GY-U*2.05;
+    ctx.fillStyle=z.box?"#e2553f":"#2b2320"; rr(ctx,x,ty,tw,U*.28,U*.04); ctx.fill(); ctx.fillStyle="#fff"; ctx.textAlign="left"; ctx.textBaseline="middle"; ctx.fillText(z.name,x+U*.12,ty+U*.14);
+    ctx.font=`800 ${U*.12}px sans-serif`; ctx.fillStyle="#7a6a60"; ctx.fillText(z.from+"m",x,ty+U*.42) });
+  // 珍事の起きる区画の目印（ワゴン・おでん鍋など）
+  JOB.zones.forEach(z=>{ if(!z.box) return; const x=toX(z.from),w=(z.to-z.from)*PX; if(!(x<W&&x+w>0)) return;
+    ctx.fillStyle=z.box.col; rr(ctx,x+4,GY-U*.44,w-8,U*.38,U*.05); ctx.fill(); ctx.fillStyle=z.box.tc||"#fff"; ctx.font=`900 ${U*.2}px sans-serif`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(z.box.text,x+w/2,GY-U*.25);
+    ctx.fillStyle="#2b2320"; ctx.beginPath(); ctx.arc(x+U*.2,GY-U*.04,U*.05,0,6.29); ctx.arc(x+w-U*.2,GY-U*.04,U*.05,0,6.29); ctx.fill() });
+  // 出口
+  {const x=toX(95); if(x<W+20&&x>-15*PX){ ctx.fillStyle="#9fb4c4"; ctx.fillRect(x,GY-U*1.6,U*.12,U*1.6); ctx.fillRect(x+15*PX,GY-U*1.6,U*.12,U*1.6); ctx.fillRect(x,GY-U*1.7,15*PX+U*.12,U*.12);
+    ctx.fillStyle="#2b2320"; ctx.font=`900 ${U*.15}px sans-serif`; ctx.textAlign="left"; ctx.fillText(SC.exit||"出口",x+U*.25,GY-U*1.45) }}
+  // 電話の向こう（相手の居場所を囲う窓と、ヘッドセットからの電話線）
+  if(SC.remote&&K&&K.st.c.startsWith("caller")){ const x1=toX(-2.1), x2=toX(2.3), y1=GY-U*2.02, y2=GY+U*.06;
+    if(x1<W&&x2>0){ ctx.save(); ctx.fillStyle="#fbf1e1"; rr(ctx,x1,y1,x2-x1,y2-y1,U*.22); ctx.fill();
+      ctx.fillStyle="#e7d3b6"; ctx.fillRect(x1+U*.1,GY-U*.5,x2-x1-U*.2,U*.5); // 自宅の床
+      ctx.fillStyle="#bfe3f5"; rr(ctx,x2-U*.75,y1+U*.42,U*.5,U*.42,U*.04); ctx.fill(); ctx.strokeStyle="#fff"; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(x2-U*.5,y1+U*.42); ctx.lineTo(x2-U*.5,y1+U*.84); ctx.stroke(); // 窓
+      ctx.strokeStyle="#7a6a60"; ctx.lineWidth=2.5; ctx.setLineDash([7,5]); rr(ctx,x1,y1,x2-x1,y2-y1,U*.22); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle="#7a6a60"; ctx.font=`900 ${U*.13}px sans-serif`; ctx.textAlign="left"; ctx.textBaseline="middle";
+      const lb="電話の向こう"; const lw=ctx.measureText(lb).width+U*.2; ctx.fillStyle="#fbf1e1"; ctx.fillRect(x1+U*.2,y1-U*.09,lw,U*.18); ctx.fillStyle="#7a6a60"; ctx.fillText(lb,x1+U*.3,y1);
+      // 電話線（ギザギザ）
+      if(K.phase!=="flight"&&K.phase!=="ending"){ const ax=toX(MEM)+U*.25, ay=GY-U*1.55, bx=x1, by=GY-U*1.35; ctx.strokeStyle="#3c6fd1"; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(ax,ay);
+        const n=10; for(let i=1;i<=n;i++){ const t=i/n; ctx.lineTo(ax+(bx-ax)*t,ay+(by-ay)*t+(i%2?-1:1)*U*.06*(i<n?1:0)) } ctx.stroke() }
+      ctx.restore() } }
+  // 場面の手がかり（壁・天井）
+  if(K) (K.st.props||[]).filter(propOn).forEach(p=>{ if(p.kind==="wall") signCard(toX(p.x),GY-U*(p.y||2.45),p.text,p.style,U);
+    if(p.kind==="hang"){ const x=toX(p.x); ctx.strokeStyle="#8a7a66"; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(x-U*.3,GY-U*3); ctx.lineTo(x-U*.3,GY-U*2.55); ctx.moveTo(x+U*.3,GY-U*3); ctx.lineTo(x+U*.3,GY-U*2.55); ctx.stroke();
+      ctx.fillStyle="#3f9a6b"; rr(ctx,x-U*.5,GY-U*2.6,U,U*.3,U*.05); ctx.fill(); ctx.fillStyle="#fff"; ctx.font=`900 ${U*.18}px sans-serif`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(p.text,x,GY-U*2.45) } });
+  // レジ台・机・カウンター
+  {const x=toX(-7.2), cn=SC.counter||"register";
+    if(cn==="register"){ ctx.fillStyle="#c8b291"; rr(ctx,x,GY-U*.52,U*1.1,U*.52,U*.04); ctx.fill(); ctx.fillStyle="#2b2320"; rr(ctx,x+U*.25,GY-U*.76,U*.52,U*.24,U*.03); ctx.fill(); ctx.fillStyle="#7cd1a0"; ctx.fillRect(x+U*.31,GY-U*.71,U*.4,U*.1) }
+    else if(cn==="desk"){ ctx.fillStyle="#b9a58a"; ctx.fillRect(x,GY-U*.55,U*1.2,U*.07); ctx.fillRect(x+U*.06,GY-U*.5,U*.06,U*.5); ctx.fillRect(x+U*1.06,GY-U*.5,U*.06,U*.5);
+      ctx.fillStyle="#2b2320"; rr(ctx,x+U*.3,GY-U*1.0,U*.6,U*.4,U*.03); ctx.fill(); ctx.fillStyle="#a9c9e0"; ctx.fillRect(x+U*.35,GY-U*.95,U*.5,U*.3); ctx.fillStyle="#2b2320"; ctx.fillRect(x+U*.57,GY-U*.6,U*.06,U*.06) }
+    else { ctx.fillStyle="#9a6b45"; rr(ctx,x,GY-U*.6,U*1.3,U*.6,U*.04); ctx.fill(); ctx.fillStyle="#7d5434"; ctx.fillRect(x-U*.05,GY-U*.66,U*1.4,U*.08);
+      for(let k=0;k<2;k++){ const mx=x+U*(.3+k*.5); ctx.fillStyle="#f2b632"; rr(ctx,mx,GY-U*.92,U*.18,U*.26,U*.03); ctx.fill(); ctx.fillStyle="#fff"; rr(ctx,mx-U*.01,GY-U*.97,U*.2,U*.08,U*.04); ctx.fill() } }
+  }
+  // 台の上の手がかり（自分と相手のあいだの小さな台に置く。自分の体で隠れないように）
+  if(K) (K.st.props||[]).filter(propOn).forEach(p=>{ if(p.kind!=="desk") return; const x=toX(-2.7);
+    ctx.fillStyle="#b9a58a"; ctx.fillRect(x-U*.36,GY-U*.42,U*.72,U*.06); ctx.fillRect(x-U*.03,GY-U*.38,U*.06,U*.38); ctx.fillRect(x-U*.2,GY-U*.04,U*.4,U*.04);
+    signCard(x,GY-U*.42-U*.06-(p.text.split(String.fromCharCode(10)).length*U*.17+U*.13)/2,p.text,"paper",U*.85) });
+  // 床
+  const fx=toX(95);
+  ctx.fillStyle=SC.floor||"#e8d6bb"; ctx.fillRect(0,GY,Math.max(0,Math.min(W,fx)),H-GY+camY+40);
+  ctx.fillStyle=SC.floorLine||"#d9c5a6"; for(let m=Math.ceil(mL/3)*3;m<Math.min(95,mR);m+=3){ctx.fillRect(toX(m),GY,1.5,H)}
+  if(fx<W){ ctx.fillStyle="#8f8f8f"; ctx.fillRect(Math.max(0,fx),GY,W,H-GY+camY+40); for(let m=Math.ceil(Math.max(110,mL)/9)*9;m<Math.min(180,mR);m+=9){ctx.fillStyle="#fff";ctx.fillRect(toX(m),GY+4,4,U*.4)} }
+  // 目盛り
+  for(let m=Math.ceil(mL/10)*10;m<mR;m+=10){ if(m<=0) continue; const x=toX(m); ctx.fillStyle="#0003"; ctx.fillRect(x,GY,2,8); ctx.font=`700 ${U*.1}px sans-serif`; ctx.fillStyle="#0006"; ctx.textAlign="center"; ctx.textBaseline="alphabetic"; ctx.fillText(m+"m",x,GY+U*.2) }
+}
+
+/* ===================== 状態 ===================== */
+let JOB=JOBS[0], RUN=null, K=null, T=0, cam=0, camY=0, shake=0, hitStop=0, slow=1, parts=[], pops=[], barbs=[], paused=false;
+const bystanders=[{m:-0.9,col:"#cdbfae"},{m:2.6,col:"#c2b4a2"},{m:7.6,col:"#c9bba9"}];
+const roleOf=()=>ROLES[K.st.c];
+function startRun(job){ JOB=job; RUN={i:0,pos:3,okuUsed:false,routes:[],ranks:[],free:false}; startStage(0) }
+function startFree(job,i){ JOB=job; RUN={i,pos:3,okuUsed:false,routes:[],ranks:[],free:true}; startStage(i) }
+function startStage(i){
+  RUN.i=i; const st=JOB.stages[i];
+  K={st,turn:-1,phase:"enter",pt:0,typed:0,text:"",gam:0,str:0,M:st.M0,M0:st.M0,rage:false,hiru:false,rageNow:false,hiruNow:false,
+     rp:0,just:0,good:0,miss:0,used:[],react:[],lastSpawn:-9,
+     opp:{m:12,y:0,vx:0,vy:0,rot:0,vr:0,pose:"walk",face:-1,mark:null,alpha:1},me:{pose:"idle",mark:null},ceo:null,dist:0,res:null,rare:null};
+  RUN.posStart=RUN.pos; RUN.okuStart=RUN.okuUsed;
+  cam=0; camY=0; barbs=[]; parts=[]; pops=[]; bystanders.forEach(b=>b.pose="idle");
+  $("#hudJob").textContent=`${i+1}/5「${st.title}」`; $("#oppName").textContent=st.w;
+  $("#result").classList.remove("on"); $("#live").style.display="none"; setBubble(null); ui("wait"); hud();
+  $("#okuSub").textContent=RUN.okuUsed?"使用済み":JOB.oku.name; show("play"); resize();
+  $("#tip").style.display="none";
+  if(!save.d.tut){ save.d.tut=1; save.put(); openHelp(0) }
+}
+function hud(){ if(!K) return;
+  const m=1+K.gam/100; $("#gamBar").style.width=K.gam+"%"; $("#gamNum").textContent=K.gam>=100?"MAX":"×"+m.toFixed(2);
+  $("#gamWrap").classList.toggle("max",K.gam>=100); $("#strBar").style.width=K.str+"%"; $("#sukNum").textContent="";
+  $("#hearts").textContent="♥".repeat(Math.max(0,RUN.pos))+"♡".repeat(Math.max(0,3-RUN.pos));
+  $("#hudTurn").textContent=`ターン ${Math.max(1,Math.min(C.turns,K.turn+1))}/${C.turns}`;
+  const pc=Math.max(0,K.M)/K.M0*100; $("#oppBar").style.width=pc+"%"; $("#oppLag").style.width=pc+"%";
+  $("#oppNum").textContent=`${Math.max(0,Math.round(K.M))}/${K.M0}`;
+  $("#oppWrap").classList.toggle("rage",K.rageNow); $("#oppWrap").classList.toggle("hiru",K.hiruNow) }
+function setBubble(who,html,kind=""){ const b=$("#bubble"); if(!who){b.classList.add("hide");return} b.className="bubble "+kind; $("#who").textContent=who; $("#say").innerHTML=html }
+function ui(mode){ // cmd / recv / opts / wait
+  $("#cmd").style.display=mode==="cmd"?"grid":"none"; $("#recv").style.display=mode==="recv"?"block":"none";
+  $("#opts").style.display=mode==="opts"?"flex":"none"; $("#waiting").style.display=mode==="wait"?"block":"none";
+  if(mode==="cmd"){ const last=K.turn>=C.turns-1;
+    $("#retSub").textContent=`威力×${(1+K.gam/100).toFixed(2)}`;
+    $("#endSub").textContent=last?"ここで終える":K.gam>=100?"我慢は満タン":"我慢を残す";
+    $("#okuBtn").disabled=RUN.okuUsed; showHint("") }
+  else showHint("");
+  resize() }
+let tipT=null;
+function tip(key,html,ms=4200){ save.d.tips=save.d.tips||{}; if(save.d.tips[key]) return; save.d.tips[key]=1; save.put();
+  const e=$("#tip"); e.innerHTML=html; e.style.display="block"; clearTimeout(tipT); tipT=setTimeout(()=>{e.style.display="none"},ms) }
+function showHint(t){ const h=$("#hint"); h.textContent=t; h.style.display=t?"block":"none" }
+function pop(text,col,x,y,size=.34,life=1){ let k=0; while(k<4&&pops.some(p=>p.t<.5&&Math.abs(p.x-x)<U*.9&&Math.abs((p.y-p.t*26)-(y-k*U*.36))<U*.3)) k++; pops.push({text,col,x,y:y-k*U*.36,t:0,size,life}) }
+
+/* ---------- 相手の台詞と受ける ---------- */
+function nextTurn(){
+  K.turn++; const ln=K.st.lines[K.turn]; const R=roleOf();
+  K.rageNow=K.rage; K.hiruNow=K.hiru; K.rage=false; K.hiru=false;
+  let raw=ln.t; if(K.rageNow) raw="【"+pick(R.rageW)+"】 "+raw;
+  let plain="", marks=[];
+  for(let i=0;i<raw.length;i++){ if(raw[i]==="【"){ const j=raw.indexOf("】",i); marks.push({s:plain.length,w:raw.slice(i+1,j)}); plain+=raw.slice(i+1,j); i=j } else plain+=raw[i] }
+  let n=C.barbs[K.turn]+(K.rageNow?1:0)-(K.hiruNow?1:0); n=Math.max(1,Math.min(marks.length,n));
+  K.text=plain; K.marks=marks.slice(0,n); K.typed=0; K.phase="speak"; K.pt=0; K.spawned=0; K.speed=K.rageNow?.85:1.05; K.doneT=0;
+  K.opp.pose=K.hiruNow?"dizzy":K.turn===0?"point":"angry"; K.opp.mark=K.rageNow?"steam":K.hiruNow?"sweat":"anger"; K.me.pose="brace"; K.me.mark=null;
+  setBubble(K.st.w,"",K.rageNow?"fuel":""); ui("recv"); hud();
+  tip("recv","赤い言葉が<b>輪に重なった瞬間</b>に「受ける」");
+  if(K.rageNow) tip("rage","<b>逆ギレ</b>：メンタルが少し回復して、飛んでくる言葉が増えた");
+  if((K.st.props||[]).some(p=>p.t===K.turn)){ SFX.rare(); pop("新しい手がかり！","#b7651a",W*.5,GY-U*.5,.3,1.6); tip("newprop","手がかりが増えた。<b>次の返し</b>で突けるかも") }
+}
+function renderSay(){ let h="", idx=0; const t=K.text.slice(0,K.typed);
+  K.marks.forEach(m=>{ if(m.s>=t.length) return; h+=esc(t.slice(idx,m.s)); h+="<em>"+esc(t.slice(m.s,Math.min(t.length,m.s+m.w.length)))+"</em>"; idx=Math.min(t.length,m.s+m.w.length) });
+  h+=esc(t.slice(idx)); $("#say").innerHTML="「"+h+(K.typed>=K.text.length?"」":"") }
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function spawnBarb(word){ const from=oppMouth(), to=recvPoint(); barbs.push({w:word,t:0,dur:K.speed,from,to,judged:false}); K.lastSpawn=T; SFX.shoot() }
+function oppMouth(){return [XO()+(K.opp.m-cam)*PX-U*.25, GY-U*1.65]}
+function recvPoint(){return [X0()+U*.28, GY-U*1.25]}
+function press(){ // 受けるボタン
+  if(!K||K.phase!=="speak"||paused) return; ac();
+  const live=barbs.filter(b=>!b.judged); const [x,y]=recvPoint();
+  $("#recv").classList.add("hit"); setTimeout(()=>$("#recv").classList.remove("hit"),80);
+  if(!live.length){ K.str=clamp(K.str+2,0,100); pop("空振り","#8a7bb0",x,GY-U*.35,.22); hud(); return }
+  const b=live.sort((a,c)=>Math.abs(a.dur-a.t)-Math.abs(c.dur-c.t))[0]; const d=Math.abs(b.dur-b.t);
+  if(d<=C.justWin) judge(b,"just"); else if(d<=C.goodWin) judge(b,"good"); else { K.str=clamp(K.str+2,0,100); pop("はやい","#8a7bb0",x,GY-U*.35,.22); hud() }
+}
+function judge(b,kind){
+  b.judged=kind; b.jt=0; const [x,y]=recvPoint();
+  const g0=K.gam;
+  if(kind==="just"){ K.gam=clamp(K.gam+C.justG,0,100); K.just++; K.rp+=C.rj; SFX.just(); pop("ジャスト！","#e2553f",x+U*.2,GY-U*.35,.3); for(let i=0;i<8;i++){const a=i/8*6.28;parts.push({x,y,vx:Math.cos(a)*160,vy:Math.sin(a)*160,t:0,life:.35,kind:"spark"})} }
+  else if(kind==="good"){ K.gam=clamp(K.gam+C.goodG,0,100); K.good++; K.rp+=C.rg; SFX.good(); pop("よし","#3f9a6b",x+U*.2,GY-U*.35,.26) }
+  else { K.str=clamp(K.str+C.missS,0,100); K.gam=clamp(K.gam+C.missG,0,100); K.miss++; SFX.miss(); shake=8; K.me.pose="hit"; K.me.mark="sweat"; pop("グサッ","#5b2a86",x,GY-U*.35,.3); tip("miss","外すと<b>ストレス</b>が溜まる。満タンになると勝手に手が出る"); setTimeout(()=>{if(K&&K.phase==="speak"){K.me.pose="brace";K.me.mark=null}},350) }
+  if(g0<100&&K.gam>=100){ pop("我慢MAX！！","#e2553f",W*.5,GY-U*2.3,.44,1.3); SFX.crit(); shake=8; tip("max","<b>我慢MAX</b>。いまビンタすると最大火力") }
+  hud();
+}
+
+/* ---------- こちらの番（時間制限なし） ---------- */
+function toCmd(){
+  K.phase="cmd"; K.me.pose="idle"; K.opp.pose=K.hiruNow?"dizzy":"point"; K.opp.mark=K.hiruNow?"dizzy":"anger";
+  // 台詞は読み返せるように出したまま
+  K.typed=K.text.length; renderSay();
+  if(K.str>=100){ K.phase="limit"; ui("wait"); K.rare={...RARES.limit}; setTimeout(()=>doSlap(.7,.6,true),250); return }
+  ui("cmd");
+  if(RUN.pos<3) tip("heart","ビンタすると立場<b>♥</b>が減る。0になると職場を去る");
+  else tip("cmd","<b>言い返す</b>か、<b>耐えて</b>我慢を次へ持ち越すか。<b>→スワイプ</b>でビンタ",5200) }
+function cmd(c){ if(!K||K.phase!=="cmd"||paused) return; ac(); SFX.tap();
+  if(c==="ret") openOpts();
+  else if(c==="end") endure();
+  else if(c==="slp"){ showHint("相手のほうへ → スワイプ！ 速いほど強い") }
+  else if(c==="oku") oku(); }
+function openOpts(){
+  const ln=K.st.lines[K.turn]; const order=["kyu","kare","hin","yuto"].sort(()=>rnd()-.5);
+  $("#opts").innerHTML=order.map(k=>`<button class="opt" data-o="${k}">「${esc(ln.o[k])}」</button>`).join("")+`<button class="back" data-o="back">← もどる</button>`;
+  ui("opts"); K.me.pose="think"; tip("opts","どれが<b>急所</b>かは書いてありません。貼り紙・持ち物と見比べて",4800) }
+function retort(kind){
+  if(!K||K.phase!=="cmd") return;
+  K.combo = (kind==="kyu" && K.lastKind==="kyu") ? (K.combo||0)+1 : 0; K.lastKind=kind;
+  const ln=K.st.lines[K.turn], text=ln.o[kind], R=roleOf(), mul=(1+K.gam/100)*(1+C.combo*K.combo), dmg=Math.round(C.dmg[kind]*mul);
+  if(K.combo) setTimeout(()=>pop(`連続急所 ×${(1+C.combo*K.combo).toFixed(2)}`,"#3c6fd1",W*.5,GY-U*1.7,.28,1.1),250);
+  K.used.push(kind); K.gam=0; const before=K.M; K.M-=dmg;
+  let rage=false; if(K.M>0 && rnd()<C.rage[kind]){ rage=true }
+  K.me.pose="retort"; ui("wait"); K.phase="react"; K.pt=0;
+  const kd=KIND[kind], cx=W*.5, cy=GY-U*2.3;
+  setBubble("あなた","「"+esc(text)+"」",kind==="kyu"?"crit":"mine");
+  if(kind==="kyu"){ SFX.crit(); shake=12; hitStop=.14; bystanders.forEach(b=>b.pose="cheer"); K.opp.pose="shock"; K.opp.mark="sweat"; K.hiru=true }
+  else if(kind==="kare"){ SFX.crit(); shake=9; hitStop=.08; K.opp.pose="shock" }
+  else if(kind==="hin"){ SFX.ret(); shake=5; K.opp.pose="shock" }
+  else { SFX.ret(); shake=1; K.opp.pose="point" }
+  pop(kd.name+(kind==="kyu"?"！！":kind==="yuto"?"……":"！"),kd.col,cx,cy,kind==="kyu"?.46:.36,.95);
+  pop("−"+dmg,kind==="yuto"?"#9a8a7e":"#e2553f",XO(),GY-U*1.0,kind==="yuto"?.26:.4,.95);
+  hud(); $("#oppLag").style.width=Math.max(0,before)/K.M0*100+"%"; setTimeout(()=>{ if(K) $("#oppLag").style.width=Math.max(0,K.M)/K.M0*100+"%" },50);
+  // 相手の反応（少し遅れて）
+  let say, kindB="";
+  if(K.M<=0){ say=null }
+  else if(rage){ K.M=Math.min(K.M0,K.M+C.heal[kind]); K.rage=true; say=pick(R.rage); kindB="fuel" }
+  else if(kind==="kyu") say=pick(R.hiru);
+  else if(kind==="yuto") say=pick(R.yuto);
+  else say=pick(R.hit);
+  K.react={say,kindB,rage,heal:rage?C.heal[kind]:0};
+}
+function endure(){ K.lastKind=null; K.me.pose="bow"; ui("wait"); K.phase="react"; K.pt=.7; K.react={say:K.turn>=C.turns-1?null:pick(roleOf().endure),kindB:""}; SFX.good() }
+function oku(){ if(RUN.okuUsed) return; RUN.okuUsed=true; $("#okuSub").textContent="使用済み"; ui("wait"); SFX.oku();
+  setBubble((JOB.scene&&JOB.scene.by)||"店内放送",esc(fill(JOB.oku.say,{who:K.st.w})),"mine"); K.used.push("oku"); tip("oku","奥の手は<b>この職場で1回だけ</b>。次の件では使えません",4800);
+  K.opp.pose="shock"; K.opp.mark="sweat"; bystanders.forEach(b=>b.pose="point"); const before=K.M; K.M-=C.oku; K.hiru=true;
+  pop("−"+C.oku,"#8a49c9",XO(),GY-U*1.9,.4,1.3); hud(); $("#oppLag").style.width=Math.max(0,before)/K.M0*100+"%"; setTimeout(()=>{ if(K) $("#oppLag").style.width=Math.max(0,K.M)/K.M0*100+"%" },50);
+  K.phase="react"; K.pt=-1.2; K.react={say:K.M>0?pick(roleOf().hiru):null,kindB:"",oku:true};
+  shake=14; hitStop=.15; pop(JOB.oku.name+"！！","#8a49c9",W*.5,GY-U*2.3,Math.min(.5,(W*.9/U)/(JOB.oku.name.length+2)),1.8); K.flash=1;
+  for(let i=0;i<10;i++) setTimeout(()=>{ if(K) parts.push({x:rnd()*W,y:GY-U*(1+rnd()*2),vx:0,vy:-60,t:0,life:1.2,kind:"note"}) },i*120) }
+function afterReact(){
+  bystanders.forEach(b=>b.pose="idle");
+  if(K.M<=0){ K.phase="leave"; K.pt=0; K.leaveRoute=K.used[K.used.length-1]==="oku"?"oku":"ronpa"; return }
+  if(K.turn>=C.turns-1){ K.phase="leave"; K.pt=0; K.leaveRoute = K.M<K.M0 ? "draw" : "calm"; return }
+  nextTurn() }
+
+/* ---------- ビンタ ---------- */
+let sw=null; const stg=$("#stage");
+stg.addEventListener("pointerdown",e=>{ if(!K||K.phase!=="cmd"||paused) return; try{stg.setPointerCapture(e.pointerId)}catch(_){} const r=stg.getBoundingClientRect(); sw={x:e.clientX-r.left,y:e.clientY-r.top,t:performance.now(),pts:[]}; sw.pts.push({x:sw.x,y:sw.y,t:sw.t}); K.me.pose="windup"; ac() });
+stg.addEventListener("pointermove",e=>{ if(!sw) return; const r=stg.getBoundingClientRect(),now=performance.now(),x=e.clientX-r.left,y=e.clientY-r.top;
+  const ce=(e.getCoalescedEvents&&e.getCoalescedEvents().length)?e.getCoalescedEvents():[e]; ce.forEach(c=>sw.pts.push({x:c.clientX-r.left,y:c.clientY-r.top,t:Math.min(now,c.timeStamp||now)})); sw.lx=x; sw.ly=y;
+  while(sw.pts.length>2&&now-sw.pts[1].t>90) sw.pts.shift();
+  const a=sw.pts[0],dx=x-a.x,dy=y-a.y; let v=0; for(let i=1;i<sw.pts.length;i++){ const p0=sw.pts[i-1],p1=sw.pts[i]; v=Math.max(v,Math.hypot(p1.x-p0.x,p1.y-p0.y)/Math.max(12,p1.t-p0.t)) }
+  if(x-sw.x>50&&dx>18&&K&&K.phase==="cmd"){ doSlap(v/1.1,Math.atan2(-dy,dx)+.35); sw=null } });
+stg.addEventListener("pointerup",()=>{ if(sw&&K&&K.phase==="cmd"){ const now=performance.now(), P=sw.pts, l=P[P.length-1]||sw;
+    let a=P.find(q=>now-q.t<=150)||P[0]||sw; if(a===l) a=P[Math.max(0,P.length-2)]||sw;
+    const dx=(sw.lx??sw.x)-sw.x, vx=l.x-a.x, vy=l.y-a.y, v=Math.hypot(vx,vy)/Math.max(16,l.t-a.t);
+    if(dx>60) doSlap(Math.max(.3,v/1.1),Math.atan2(-(vy||-1),Math.max(1,vx))+.35); else K.me.pose="idle" } sw=null });
+stg.addEventListener("pointercancel",()=>{sw=null});
+// 飛距離の式（数値設計 §4）
+function slapTarget(p){ const ratio=Math.max(0,1-Math.max(0,K.M)/K.M0); return 3+1000*p*p*Math.pow(K.gam/100,1.5)*(.35+.65*Math.pow(ratio,1.2)) }
+function simDist(S,a){ let m=0,y=.01,vx=S*Math.cos(a),vy=S*Math.sin(a); const dt=1/120;
+  for(let i=0;i<60000;i++){ vy-=60*dt; m+=vx*dt; y+=vy*dt;
+    if(y<=0&&vy<=0){ y=0; if(Math.abs(vy)>6){ vy=-vy*.42; vx*=.7 } else { vy=0; vx=Math.max(0,vx-40*dt); if(vx<=0) break } } }
+  return m }
+function speedFor(target,a){ let lo=.5,hi=800; for(let k=0;k<26;k++){ const mid=(lo+hi)/2; if(simDist(mid,a)<target) lo=mid; else hi=mid } return (lo+hi)/2 }
+function doSlap(power,angle,forced=false){
+  if(!K||(K.phase!=="cmd"&&!forced)) return;
+  const p=forced?.7:clamp(power,.15,1), a=clamp(angle,.35,1.0);
+  const target=slapTarget(p)*(forced?1:(.92+rnd()*.2)), S=speedFor(target,a);
+  const o=K.opp; o.vx=S*Math.cos(a); o.vy=S*Math.sin(a); o.vr=5+p*9; o.pose="flail"; o.mark=null; o.y=0.01;
+  K.slapP=p; K.slapG=K.gam; K.target=target; K.forced=forced; K.me.pose="slap"; ui("wait"); showHint(""); setBubble(null);
+  K.weak = target<C.pech; RUN.pos-=1; hud();
+  if(K.weak){ SFX.pech(); pop("ペチッ","#2b2320",XO(),GY-U*1.7,.3) } else { SFX.slap(p); shake=12+Math.min(20,target/25); hitStop=.14; slow=.25; pop("バチーン!!","#fff",W*.5,GY-U*2,.5);
+    for(let i=0;i<14;i++){const an=rnd()*6.28;parts.push({x:XO(),y:GY-U*1.1,vx:Math.cos(an)*300*(.5+rnd()),vy:Math.sin(an)*300*(.5+rnd()),t:0,life:.7,kind:"star"})}
+    bystanders.forEach(b=>b.pose="cheer") }
+  if(!forced && target>60 && rnd()<C.ceo) K.ceo={m:30+rnd()*(target*.85-30),hit:false,rot:0,vy:0,y:0};
+  K.phase="flight"; K.pt=0; K.still=0;
+}
+function flight(dt){
+  if(dt<=0) return; const o=K.opp, g=60;
+  if(!(o.vx===0&&o.vy===0&&o.y===0)){
+    o.vy-=g*dt; o.m+=o.vx*dt; o.y+=o.vy*dt; o.rot+=o.vr*dt;
+    if(rnd()<.6&&o.vx>15) parts.push({x:XO()+(o.m-cam)*PX,y:GY-(o.y+1)*PX,vx:-o.vx*2,vy:0,t:0,life:.25,kind:"line"});
+    if(K.ceo&&!K.ceo.hit&&Math.abs(o.m-K.ceo.m)<1.3&&o.y<2.6){ K.ceo.hit=true; K.ceo.vy=18; o.vx*=.05; K.rare={...RARES.ceo}; shake=16; hitStop=.2; SFX.slap(1); pop("社長!?","#e2553f",W*.5,H*.4,.4) }
+    if(o.y<=0&&o.vy<=0){ o.y=0;
+      if(Math.abs(o.vy)>6){ o.vy=-o.vy*.42; o.vx*=.7; o.vr*=.6; SFX.bounce(); shake=Math.max(shake,4) }
+      else { o.vy=0; o.vx=Math.max(0,o.vx-40*dt); o.vr*=.9; o.pose="lie"; if(o.vx<=0){o.vx=0;o.vr=0;o.rot=Math.PI/2} } } }
+  if(K.ceo&&K.ceo.hit){ K.ceo.y+=K.ceo.vy*dt; K.ceo.vy-=g*dt; K.ceo.rot+=8*dt; if(K.ceo.y<0){K.ceo.y=0;K.ceo.vy=0} }
+  const camT=Math.max(0,o.m+(XO()-W*.5)/PX+o.vx*.05); cam+=(camT-cam)*Math.min(1,dt*14);
+  const cy=Math.max(0,o.y*PX+U*2.4-GY*.75); camY+=(cy-camY)*Math.min(1,dt*8);
+  if(!K.weak){ $("#live").textContent=Math.max(0,o.m).toFixed(1)+"m"; $("#live").style.display="block" }
+  if(o.vx===0&&o.vy===0&&o.y===0){ K.still+=dt; if(K.still>1.2) landed() }
+}
+function landed(){
+  if(K.phase!=="flight") return; K.phase="ending";
+  const d=Math.max(0,K.opp.m); K.dist=d; const z=zoneAt(d)||JOB.zones[0];
+  if(K.weak && !K.rare) K.rare={...RARES.pech};
+  if(!K.rare && z.rare && RARES[z.rare]) K.rare={...RARES[z.rare]};
+  if(!K.weak) RUN.far=Math.max(RUN.far||0,d);
+  const bonus=Math.round(10+Math.min(C.distCap,d*C.distK));
+  const txt = K.weak ? (K.forced?"気づいたら手が出ていた。でも、ペチッと鳴っただけ。{who}はきょとんとしている。":"ペチッ。{who}は少しよろけて、首をかしげた。") : (K.forced?"気づいたら手が出ていた。":"バチーン！ ")+K.st.end.slap;
+  finishStage("slap", fill(txt,{who:K.st.w,dist:d.toFixed(1),zone:z.name}), bonus);
+}
+
+/* ---------- 結末と点数（数値設計 §5） ---------- */
+const ENDNAME={ronpa:"完全論破",calm:"耐えきり",slap:"ビンタ",oku:"奥の手",draw:"言うだけ言った"};
+function rankOf(sc,M0){ return sc>=M0+C.rankS?"S":sc>=M0+C.rankA?"A":"B" }
+function finishStage(route,text,bonus){
+  K.phase="ending"; ui("wait"); $("#live").style.display="none";
+  const dealt=Math.round(K.M0-Math.max(0,K.M));
+  if(route==="ronpa"||route==="oku") bonus=C.ronpa+C.early*(C.turns-1-K.turn)+C.kyub*K.used.filter(u=>u==="kyu").length;
+  if(route==="calm"){ bonus=C.calm; if(RUN.pos<3) RUN.pos++ }
+  if(route==="draw") bonus=0;
+  const maxB=(route==="slap"&&!K.weak&&K.slapG>=100)?C.maxB:0; bonus+=maxB;
+  let sc=K.rp+dealt+bonus; if(K.forced) sc=Math.round(sc*.5);
+  const rk=rankOf(sc,K.M0); K.res={route,text,sc,rk,dealt,bonus,maxB};
+  if(route==="ronpa" && K.miss===0 && K.good===0 && K.used.every(u=>u==="kyu") && !K.rare) K.rare={...RARES.sweep};
+  // 記録
+  const rec=save.stage(K.st.id), endKey=route==="slap"?(K.weak?"pech":"slap"):route; const isNew=!rec.ends.includes(endKey);
+  if(isNew) rec.ends.push(endKey); if(!rec.best||RANKV[rk]>RANKV[rec.best]) rec.best=rk; if(!rec.hi||sc>rec.hi) rec.hi=sc;
+  if(route==="slap"&&!K.weak&&(!rec.far||K.dist>rec.far)) rec.far=+K.dist.toFixed(1);
+  if(K.rare && !save.d.rr.includes(K.rare.id)) save.d.rr.push(K.rare.id); save.put();
+  RUN.routes.push(route); RUN.ranks.push(rk); hud();
+  const show2=()=>{
+    $("#rSt").textContent=`${JOB.name}編 ${RUN.i+1}件目「${K.st.title}」`;
+    const nm=route==="slap"&&K.weak?"ペチッ":route==="ronpa"?`完全論破（${K.turn+1}ターン）`:ENDNAME[route];
+    $("#rEt").innerHTML=esc(nm+(route==="slap"&&!K.weak?`　${K.dist.toFixed(1)}m`:""))+(isNew?'<span class="new">NEW</span>':"");
+    $("#rTx").textContent=text; $("#rSc").textContent=sc; $("#rRk").textContent=rk; $("#rRk").className="rk rank "+rk;
+    $("#rEn").textContent=`${rec.ends.filter(e=>e!=="pech").length}/5種`;
+    const bn=route==="slap"?"飛距離":route==="calm"?"耐えきり":route==="draw"?"締め":"論破";
+    $("#rBd").innerHTML=`受け <b>+${K.rp}</b>　削った <b>+${dealt}</b>　${bn} <b>+${bonus}</b>${maxB?`（我慢MAX +${maxB}）`:""}${K.forced?"　限界で <b>×0.5</b>":""}`;
+    $("#rNx").textContent= rk==="S" ? "" : rk==="A" ? `S まで あと ${K.M0+C.rankS-sc} 点` : `A まで あと ${K.M0+C.rankA-sc} 点`;
+    $("#rRare").textContent=K.rare?"★ 珍事「"+K.rare.title+"」":"";
+    $("#rNext").textContent = RUN.free ? "ステージ選びへ" : (RUN.pos<=0 ? "職場の結末へ" : RUN.i>=4 ? "職場の結末へ" : "次の不満へ");
+    $("#result").classList.add("on"); SFX.end() };
+  setTimeout(()=>{ if(K.rare){ const r={...K.rare,text:fill(K.rare.text,{who:K.st.w}),short:fill(K.rare.short,{who:K.st.w})}; K.rare=r; showRare(r,show2) } else show2() }, 500);
+}
+$("#rNext").addEventListener("click",()=>{ SFX.tap(); $("#result").classList.remove("on");
+  if(RUN.free){ openStages(JOB); return }
+  if(RUN.pos<=0||RUN.i>=4){ jobEnding(); return } startStage(RUN.i+1) });
+$("#rRetry").addEventListener("click",()=>{ SFX.tap(); $("#result").classList.remove("on");
+  RUN.routes.pop(); RUN.ranks.pop(); RUN.pos=RUN.posStart; RUN.okuUsed=RUN.okuStart; startStage(RUN.i) });
+function jobEnding(){
+  const c={ronpa:0,slap:0,calm:0}; RUN.routes.forEach(r=>{ const k=r==="oku"?"ronpa":r; if(c[k]!==undefined)c[k]++ });
+  let key = RUN.pos<=0 ? "quit" : c.ronpa>=3?"ronpa":c.slap>=3?"slap":c.calm>=3?"promo":"mix";
+  const e=JOB.endings[key]; save.d.je[JOB.id]=save.d.je[JOB.id]||[]; if(!save.d.je[JOB.id].includes(key)) save.d.je[JOB.id].push(key); save.put();
+  RUN.jobKey=key; $("#jeJob").textContent=`${JOB.em} ${JOB.name}編`; $("#jeTitle").textContent=e.title; $("#jeText").textContent=e.text;
+  $("#jeRanks").innerHTML=RUN.ranks.map(r=>`<span class="rank ${r}">${r}</span>`).join(" ")+(RUN.far?`<div class="k" style="margin-top:6px">最長ビンタ ${RUN.far.toFixed(1)}m</div>`:"");
+  K=null; show("jobEnd"); SFX.end(); updColl() }
+let rareCb=null;
+function showRare(r,cb){ rareCb=cb; const u=r.lv==="ごくまれ"; $("#rareLv").textContent=u?"ごくまれ！":"珍事発生！"; $("#rareLv").className="lv"+(u?" ultra":"");
+  $("#rareTitle").textContent=r.title; document.querySelector("[data-act=rareClose]").textContent=(r.id==="z_limit"||r.id==="z_pech")?"うう……":"すごい"; $("#rareText").textContent=r.text; setTimeout(()=>{(u?SFX.ultra:SFX.rare)(); $("#rare").classList.add("on")},250) }
+
+/* ---------- あそびかた（絵つき1枚。残りは遊びながら tip で出す） ---------- */
+const HELP=[{t:"あそびかた",b:`<div class="hrow"><canvas data-hi="0"></canvas><div><b>受ける</b><br>飛んでくる言葉が輪に重なった瞬間にタップ。<b>我慢</b>が溜まる</div></div>
+<div class="hrow"><canvas data-hi="1"></canvas><div><b>言い返す</b><br>貼り紙や持ち物との<b>食い違い</b>を突くと急所</div></div>
+<div class="hrow"><canvas data-hi="2"></canvas><div><b>ビンタ</b><br>相手へ → スワイプ。我慢を溜めるほど<b>遠くへ</b></div></div>
+<div class="hrow"><canvas data-hi="3"></canvas><div><b>6ターン</b>のうちにメンタル0で論破。耐えて溜めてもいい</div></div>`}];
+function drawHelpIcons(){ document.querySelectorAll("#hBody canvas[data-hi]").forEach(c=>{ const r=c.getBoundingClientRect(), d=Math.min(2,window.devicePixelRatio||1); c.width=r.width*d; c.height=r.height*d;
+  const x=c.getContext("2d"); x.setTransform(d,0,0,d,0,0); const w=r.width,h=r.height,u=h*.9; x.fillStyle="#f6ead7"; x.fillRect(0,0,w,h);
+  const i=+c.dataset.hi; x.lineCap="round"; x.lineJoin="round";
+  if(i===0){ x.strokeStyle="#2b2320"; x.lineWidth=2; x.setLineDash([4,3]); x.beginPath(); x.arc(w*.28,h*.5,h*.26,0,6.29); x.stroke(); x.setLineDash([]);
+    x.strokeStyle="#e2553f"; x.beginPath(); x.arc(w*.28,h*.5,h*.4,0,6.29); x.stroke();
+    x.fillStyle="#e2553f"; rr(x,w*.5,h*.3,w*.4,h*.36,h*.12); x.fill(); x.fillStyle="#fff"; x.font=`900 ${h*.22}px sans-serif`; x.textAlign="center"; x.textBaseline="middle"; x.fillText("詐欺",w*.7,h*.49) }
+  if(i===1){ x.fillStyle="#fff7d6"; x.strokeStyle="#2b2320"; x.lineWidth=1.5; rr(x,w*.06,h*.18,w*.46,h*.6,3); x.fill(); x.stroke(); x.fillStyle="#2b2320"; x.font=`900 ${h*.17}px sans-serif`; x.textAlign="center"; x.textBaseline="middle"; x.fillText("12/16",w*.29,h*.38); x.fillText("まで",w*.29,h*.6);
+    x.font=`900 ${h*.24}px sans-serif`; x.lineWidth=3; x.strokeText("急所!!",w*.77,h*.5); x.fillStyle="#3c6fd1"; x.fillText("急所!!",w*.77,h*.5) }
+  if(i===2){ drawPicto(x,w*.22,h*.97,u*.95,"slap",0,"#2c3e66",{face:1,noShadow:true}); drawPicto(x,w*.72,h*.9,u*.95,"flail",.3,"#e0603f",{face:-1,rot:.8,noShadow:true});
+    x.strokeStyle="#e2553f"; x.lineWidth=3; x.beginPath(); x.moveTo(w*.38,h*.2); x.lineTo(w*.56,h*.2); x.lineTo(w*.5,h*.1); x.moveTo(w*.56,h*.2); x.lineTo(w*.5,h*.3); x.stroke() }
+  if(i===3){ x.fillStyle="#eadfcd"; rr(x,w*.06,h*.38,w*.88,h*.24,h*.12); x.fill(); x.fillStyle="#e2553f"; rr(x,w*.06,h*.38,w*.12,h*.24,h*.12); x.fill();
+    x.fillStyle="#2b2320"; x.font=`900 ${h*.2}px sans-serif`; x.textAlign="right"; x.textBaseline="middle"; x.fillText("あと少し",w*.92,h*.2) } }) }
+let helpI=0;
+function openHelp(i){ helpI=i; paused=true; renderHelp(); $("#help").classList.add("on") }
+function renderHelp(){ const h=HELP[helpI]; $("#hPg").textContent=`あそびかた ${helpI+1}/${HELP.length}`; $("#hTitle").textContent=h.t; $("#hBody").innerHTML=h.b;
+  $("#hPg").style.display=HELP.length>1?"block":"none";
+  $("#hPrev").style.display=helpI?"block":"none"; $("#hNext").textContent=helpI<HELP.length-1?"つぎへ":(K?"はじめる":"とじる"); requestAnimationFrame(drawHelpIcons) }
+$("#hPrev").addEventListener("click",()=>{ SFX.tap(); if(helpI>0){helpI--; renderHelp()} });
+$("#hNext").addEventListener("click",()=>{ SFX.tap(); if(helpI<HELP.length-1){helpI++; renderHelp()} else { $("#help").classList.remove("on"); paused=false; last=performance.now() } });
+
+/* ---------- 毎フレーム ---------- */
+function step(dt){
+  T+=dt; if(!K) return; K.pt+=dt; const o=K.opp;
+  barbs.forEach(b=>{ b.t+=dt; if(b.judged) b.jt+=dt; else if(b.t>b.dur+C.goodWin) judge(b,"miss") });
+  barbs=barbs.filter(b=>!(b.judged&&b.jt>.35));
+  switch(K.phase){
+   case "enter": o.m=Math.max(0,12-K.pt*13); o.pose="walk"; if(o.m<=0){ o.pose="stand"; nextTurn() } break;
+   case "speak": {
+     const cps=16, n=Math.min(K.text.length,Math.floor(K.pt*cps));
+     if(n>K.typed){ K.typed=n; if(n%2) SFX.tick(); renderSay() }
+     // 言葉は「言った瞬間」に飛ぶ。続けて飛ぶときは 0.45 秒あける
+     if(K.spawned<K.marks.length && K.marks[K.spawned].s<=K.typed && T-K.lastSpawn>=.45){ spawnBarb(K.marks[K.spawned].w); K.spawned++ }
+     if(K.typed>=K.text.length && K.spawned>=K.marks.length && !barbs.some(b=>!b.judged)){ K.doneT+=dt; if(K.doneT>.45){ toCmd() } }
+     break; }
+   case "react": {
+     const r=K.react||{};
+     if(K.pt>1.0 && !r.shown){ r.shown=true;
+       if(r.say){ setBubble(K.st.w,"「"+esc(r.say)+"」",r.kindB); K.me.pose="idle";
+         if(r.rage){ SFX.fuel(); shake=7; K.opp.pose="angry"; K.opp.mark="steam"; pop(`逆ギレ！ ＋${r.heal}`,"#e2553f",XO(),GY-U*2.1,.3,1.3); hud() }
+         else if(K.hiru){ K.opp.pose="dizzy"; K.opp.mark="dizzy"; pop("ひるんだ！","#3c6fd1",XO(),GY-U*2.1,.3,1.2) } } }
+     if(K.pt>(r.say?2.1:1.2)) afterReact();
+     break; }
+   case "leave": o.face=1; o.pose=K.leaveRoute==="ronpa"||K.leaveRoute==="oku"?"run":"walk"; o.m+=dt*(o.pose==="run"?20:8); o.mark=o.pose==="run"?"sweat":null;
+     if(!K.leaveShown&&(K.leaveRoute==="ronpa"||K.leaveRoute==="oku")){ K.leaveShown=true; setBubble(K.st.w,"「"+pick(roleOf().leave)+"」"); pop("完全論破！！","#3c6fd1",W*.5,GY-U*2.4,.5,1.4); bystanders.forEach(b=>b.pose="cheer") }
+     if(K.pt>1.4){ const r=K.leaveRoute; finishStage(r, fill(r==="ronpa"?K.st.end.ronpa:r==="oku"?JOB.oku.text:r==="calm"?K.st.end.calm:DRAW,{who:K.st.w})) } break;
+   case "flight": flight(dt); break;
+  }
+}
+function render(){
+  if(!$("#play").classList.contains("on")) return;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  const sx=(rnd()-.5)*shake, sy=(rnd()-.5)*shake;
+  ctx.fillStyle="#f6ead7"; ctx.fillRect(0,0,W,H);
+  ctx.save(); ctx.translate(sx,sy+camY);
+  drawWorld();
+  const toX=m=>XO()+(m-cam)*PX;
+  bystanders.forEach((b,i)=>(JOB.scene&&JOB.scene.remote&&K&&K.st.c.startsWith("caller")&&b.m>-2.4&&b.m<2.9)?0:drawPicto(ctx,toX(b.m),GY-U*.3,U*.6,b.pose,T+i*.7,b.col,{face:b.m<0?1:-1}));
+  if(K&&K.ceo){const c=K.ceo; drawPicto(ctx,toX(c.m),GY-c.y*PX,U*.95,c.hit?"flail":"stand",T,"#c9971a",{face:-1,rot:c.hit?c.rot:0,label:"社長",tie:"#e2553f"})}
+  if(K){
+    const hx=v=>clamp(v|0,0,255).toString(16).padStart(2,"0"), tense = K.gam>40 ? "#"+hx(44+K.gam*.9)+hx(62-K.gam*.2)+hx(102-K.gam*.4) : JOB.me.col;
+    if(K.gam>=100&&K.phase!=="flight"){ const ax=toX(MEM), r0=U*(.95+Math.sin(T*8)*.08); const gr=ctx.createRadialGradient(ax,GY-U*.8,U*.2,ax,GY-U*.8,r0); gr.addColorStop(0,"#ff6a3d00"); gr.addColorStop(.7,"#ff6a3d55"); gr.addColorStop(1,"#ff6a3d00"); ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(ax,GY-U*.8,r0,0,6.29); ctx.fill() }
+    drawPicto(ctx,toX(MEM),GY,U,K.me.pose,T,tense,{face:1,apron:JOB.me.apron,tie:JOB.me.tie,headset:JOB.me.headset,mark:K.gam>=70?"steam":K.me.mark});
+    if(K.phase==="speak"||barbs.length){ const [rx,ry]=recvPoint(); ctx.strokeStyle="#2b2320"; ctx.lineWidth=3; ctx.setLineDash([6,5]); ctx.beginPath(); ctx.arc(rx,ry,U*.3,0,6.29); ctx.stroke(); ctx.setLineDash([]) }
+    const o=K.opp, R=ROLES[K.st.c], flying=K.phase==="flight"||(K.phase==="ending"&&K.res&&K.res.route==="slap");
+    const hcard=(K.st.props||[]).filter(propOn).find(p=>p.kind==="hand");
+    drawPicto(ctx,toX(o.m),GY-o.y*PX,U,o.pose,T,R.col,{face:o.face,rot:o.rot,item:flying?null:R.item,tie:R.item==="tie"?"#e2553f":null,card:flying?null:(hcard&&hcard.text),mark:o.mark,alpha:o.alpha});
+    const mcard=(K.st.props||[]).filter(propOn).find(p=>p.kind==="mehand"); if(mcard&&!flying){ handCard(ctx,toX(MEM)+U*.36,GY-U*.95,U,mcard.text) }
+  }
+  barbs.forEach(b=>{ const k=Math.min(1,b.t/b.dur), x=b.from[0]+(b.to[0]-b.from[0])*k, y=b.from[1]+(b.to[1]-b.from[1])*k-Math.sin(k*Math.PI)*U*.5;
+    if(!b.judged){ const left=Math.max(0,b.dur-b.t), rr2=U*.3+left*U*.9; ctx.strokeStyle=`rgba(226,85,63,${1-left/b.dur*.6})`; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(b.to[0],b.to[1],rr2,0,6.29); ctx.stroke() }
+    const a=b.judged?Math.max(0,1-b.jt/.35):1; ctx.save(); ctx.globalAlpha=a; ctx.translate(x,y); ctx.rotate(Math.sin(b.t*9)*.15);
+    if(b.judged==="just"||b.judged==="good") ctx.scale(1+b.jt*3,1+b.jt*3);
+    ctx.font=`900 ${U*.2}px sans-serif`; const tw=ctx.measureText(b.w).width+U*.24;
+    ctx.fillStyle=b.judged==="miss"?"#5b2a86":"#e2553f"; rr(ctx,-tw/2,-U*.17,tw,U*.34,U*.1); ctx.fill();
+    ctx.fillStyle="#fff"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(b.w,0,0); ctx.restore() });
+  parts=parts.filter(p=>(p.t+=1/60)<p.life);
+  parts.forEach(p=>{p.x+=p.vx/60;p.y+=p.vy/60;const a=1-p.t/p.life;ctx.globalAlpha=a;
+    if(p.kind==="star"){ctx.fillStyle="#f2b632";ctx.font=`900 ${U*.22}px sans-serif`;ctx.textAlign="center";ctx.fillText("★",p.x,p.y)}
+    else if(p.kind==="note"){ctx.fillStyle="#8a49c9";ctx.font=`900 ${U*.28}px sans-serif`;ctx.textAlign="center";ctx.fillText("♪",p.x,p.y)}
+    else if(p.kind==="spark"){ctx.fillStyle="#f2b632";ctx.beginPath();ctx.arc(p.x,p.y,U*.04,0,6.29);ctx.fill()}
+    else {ctx.strokeStyle="#2b232044";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-60,p.y);ctx.stroke()} ctx.globalAlpha=1});
+  pops=pops.filter(p=>(p.t+=1/60)<p.life);
+  pops.forEach(p=>{const s=p.t<.12?p.t/.12*1.15:1; ctx.save(); ctx.translate(p.x,p.y-p.t*26); ctx.scale(s,s); ctx.rotate(-.07);
+    ctx.font=`900 ${U*p.size}px sans-serif`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.lineWidth=U*.07; ctx.strokeStyle="#2b2320"; ctx.globalAlpha=Math.min(1,(p.life-p.t)*3);
+    ctx.strokeText(p.text,0,0); ctx.fillStyle=p.col; ctx.fillText(p.text,0,0); ctx.restore()});
+  ctx.restore();
+  if(K&&K.flash>0){ ctx.fillStyle=`rgba(255,240,200,${K.flash*.6})`; ctx.fillRect(0,0,W,H); K.flash=Math.max(0,K.flash-.04) }
+  if(K&&K.str>50){ ctx.fillStyle=`rgba(91,42,134,${(K.str-50)/500})`; ctx.fillRect(0,0,W,H) }
+}
+let last=performance.now();
+function loop(now){ let dt=Math.min(.05,(now-last)/1000); last=now;
+  if(paused) dt=0;
+  if(hitStop>0){hitStop-=dt;dt=0} if(slow<1) slow=Math.min(1,slow+dt*2.2); shake*=.88; if(shake<.3) shake=0;
+  step(dt*slow); render(); requestAnimationFrame(loop) }
+requestAnimationFrame(loop);
+
+/* ---------- 入力 ---------- */
+$("#recv").addEventListener("pointerdown",e=>{e.preventDefault();press()});
+document.addEventListener("keydown",e=>{ if(e.code==="Space"){e.preventDefault(); press()} });
+$("#cmd").addEventListener("click",e=>{const b=e.target.closest("[data-c]"); if(b&&!b.disabled) cmd(b.dataset.c)});
+$("#opts").addEventListener("click",e=>{const b=e.target.closest("[data-o]"); if(!b) return; SFX.tap(); if(b.dataset.o==="back"){ui("cmd");K.me.pose="idle";return} retort(b.dataset.o)});
+
+/* ---------- 画面 ---------- */
+function openJobs(){
+  $("#jobList").innerHTML=JOBS.map((j,i)=>{ const je=(save.d.je[j.id]||[]).length;
+    return `<button class="tile${j.ready?"":" lock"}" data-job="${i}"><span class="em">${j.em}</span><span><b>${j.name}編</b><span class="meta">${j.ready?`5件 ・ 職場の結末 ${je}/5`:"準備中"}</span></span></button>` }).join("")
+   + COMING.map(([n,e])=>`<div class="tile lock"><span class="em">${e}</span><span><b>${n}編</b><span class="meta">後日実装</span></span></div>`).join("")
+   + (ASK_LINK?`<button class="tile ask" data-act="ask"><span class="em">📮</span><span><b>あなたの職場の不満、募集中</b><span class="meta">X で #${TAG} を付けて教えてください。次の職場の材料にします。<b style="color:#3c6fd1">タップで投稿画面へ →</b></span></span></button>`:"");
+  show("jobs") }
+function openStages(job){ JOB=job; $("#stJob").textContent=`${job.em} ${job.name}編`; $("#stHead").textContent="ステージ";
+  $("#stageList").innerHTML=job.stages.map((s,i)=>{ const r=save.d.st[s.id]; const ends=r?r.ends.filter(e=>e!=="pech").length:0; const open=i===0||save.d.st[job.stages[i-1].id];
+    return `<button class="tile${open?"":" lock"}" data-st="${i}" ${open?"":"disabled"}><span><b>${i+1}. ${s.title}</b><span class="meta">相手：${s.w}（メンタル ${s.M0}）　見た結末 <span class="dots">${"●".repeat(ends)}${"○".repeat(5-ends)}</span>${r&&r.hi?`　最高 ${r.hi}点`:""}${r&&r.far?`・${r.far}m`:""}</span></span><span class="rank ${r&&r.best||""}">${r&&r.best||"—"}</span></button>` }).join("");
+  show("stages") }
+$("#jobList").addEventListener("click",e=>{const b=e.target.closest("[data-job]"); if(!b) return; const j=JOBS[+b.dataset.job]; if(!j.ready) return; SFX.tap(); openStages(j)});
+$("#stageList").addEventListener("click",e=>{const b=e.target.closest("[data-st]"); if(!b||b.disabled) return; SFX.tap(); ac(); startFree(JOB,+b.dataset.st)});
+$("#runBtn").addEventListener("click",()=>{SFX.tap(); ac(); startRun(JOB)});
+function shareStage(){ const r=K&&K.res; if(!r) return; let line;
+  if(K.rare) line=K.rare.short;
+  else if(r.route==="slap"&&!K.weak) line=`ビンタで${K.st.w}が${K.dist.toFixed(1)}m吹っ飛んだ`;
+  else if(r.route==="ronpa") line=`${K.turn+1}ターンで${K.st.w}を完全論破`;
+  else line=ENDNAME[r.route];
+  openX(`【#${TAG}】${JOB.name}編「${K.st.title}」\n${line}　${r.sc}点 ${r.rk}ランク\n`) }
+function shareJob(){ const e=JOB.endings[RUN.jobKey]; openX(`【#${TAG}】${JOB.name}編の結末\n「${e.title}」　${RUN.ranks.join("")}${RUN.far?`　最長ビンタ${RUN.far.toFixed(1)}m`:""}\n`) }
+/* ---------- 結果カード画像 ---------- */
+function wrapJa(c,t,maxW){ const out=[]; let line=""; for(const ch of t){ if(c.measureText(line+ch).width>maxW && line){ if("、。」）！？…".includes(ch)){ line+=ch; out.push(line); line=""; continue } out.push(line); line=ch } else line+=ch } if(line) out.push(line); return out }
+function cardCanvas(kind){
+  const W=1080,H=1350, c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d");
+  const F=(w,px)=>`${w} ${px}px "Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif`;
+  x.fillStyle="#f6ead7"; x.fillRect(0,0,W,H);
+  // 集中線
+  x.save(); x.globalAlpha=.12; x.fillStyle="#e2553f"; for(let i=0;i<36;i++){ const a=i/36*Math.PI*2; x.beginPath(); x.moveTo(W*.5,H*.5); x.lineTo(W*.5+Math.cos(a)*1600,H*.5+Math.sin(a)*1600); x.lineTo(W*.5+Math.cos(a+.05)*1600,H*.5+Math.sin(a+.05)*1600); x.fill() } x.restore();
+  // 上の帯
+  x.fillStyle="#2b2320"; x.fillRect(0,0,W,120); x.fillStyle="#fff"; x.font=F(900,56); x.textBaseline="middle"; x.textAlign="left"; x.fillText("仕事納めスッキリ",48,62);
+  x.font=F(800,30); x.textAlign="right"; x.fillStyle="#f2b632"; x.fillText("#"+TAG,W-48,62);
+  const gy=960; x.fillStyle="#e8d6bb"; x.fillRect(0,gy,W,80);
+  let sub,big,big2,txt,sc="",rk="",rare="",pose=["idle","stand"];
+  if(kind==="stage"&&K&&K.res){ const r=K.res;
+    sub=`${JOB.name}編 ${RUN.i+1}件目「${K.st.title}」`;
+    if(r.route==="slap"&&!K.weak){ big=K.dist.toFixed(1)+"m"; big2=`ビンタで${(zoneAt(K.dist)||JOB.zones[0]).name}まで`; pose=["slap","flail"] }
+    else if(r.route==="ronpa"){ big="完全論破"; big2=`${K.turn+1}ターンで撃退`; pose=["retort","run"] }
+    else if(r.route==="oku"){ big=JOB.oku.name; big2="奥の手で撃退"; pose=["retort","run"] }
+    else if(r.route==="slap"){ big="ペチッ"; big2="溜めずに出した"; pose=["slap","dizzy"] }
+    else { big=ENDNAME[r.route]; big2="最後まで向き合った"; pose=r.route==="calm"?["bow","walk"]:["idle","walk"] }
+    txt=r.text; sc=r.sc; rk=r.rk; rare=K.rare?K.rare.title:"" }
+  else { const e=JOB.endings[RUN.jobKey]; sub=`${JOB.name}編の結末`; big=e.title; big2=RUN.far?`最長ビンタ ${RUN.far.toFixed(1)}m`:"5件をやりきった"; txt=e.text; rk=RUN.ranks.join(""); pose=["cheer","stand"] }
+  x.fillStyle="#5a4a40"; x.font=F(800,40); x.textAlign="left"; x.textBaseline="alphabetic"; x.fillText(sub.length>24?sub.slice(0,23)+"…":sub,48,200);
+  // 大きな結果
+  let fs=170; x.font=F(900,fs); while(x.measureText(big).width>W-96&&fs>70){ fs-=8; x.font=F(900,fs) }
+  x.lineWidth=fs*.12; x.strokeStyle="#2b2320"; x.lineJoin="round"; x.strokeText(big,48,200+fs*1.05); x.fillStyle="#e2553f"; x.fillText(big,48,200+fs*1.05);
+  x.fillStyle="#2b2320"; x.font=F(900,52); x.fillText(big2,52,200+fs*1.05+76);
+  // 人物
+  const u=230, mx=250, ox=800; drawPicto(x,mx,gy,u,pose[0],.3,"#2c3e66",{face:1,apron:JOB.me.apron,tie:JOB.me.tie,headset:JOB.me.headset});
+  if(kind==="stage"){ const R=ROLES[K.st.c]; if(pose[1]==="flail") drawPicto(x,ox,gy-260,u*.95,"flail",.4,R.col,{face:-1,rot:-.9,noShadow:true}); else drawPicto(x,ox,gy,u,pose[1],.4,R.col,{face:pose[1]==="run"?1:-1,item:R.item,tie:R.item==="tie"?"#e2553f":null,mark:pose[1]==="run"?"sweat":pose[1]==="dizzy"?"dizzy":null});
+    if(pose[1]==="flail"){ x.save(); x.font=F(900,78); x.textAlign="center"; x.lineWidth=12; x.strokeStyle="#2b2320"; x.strokeText("バチーン!!",560,560); x.fillStyle="#fff"; x.fillText("バチーン!!",560,560); x.restore() } }
+  if(kind==="job"){ RUN.ranks.forEach((r,i)=>{ const cx=520+i*112, cy=720; x.fillStyle=r==="S"?"#f2b632":r==="A"?"#e2553f":"#9a8a7e"; x.beginPath(); x.arc(cx,cy,48,0,6.29); x.fill(); x.lineWidth=6; x.strokeStyle="#2b2320"; x.stroke();
+      x.fillStyle=r==="S"?"#2b2320":"#fff"; x.font=F(900,52); x.textAlign="center"; x.textBaseline="middle"; x.fillText(r,cx,cy+2) });
+    x.fillStyle="#5a4a40"; x.font=F(800,32); x.textAlign="center"; x.fillText("5件の評価",744,640); x.textAlign="left"; x.textBaseline="alphabetic" }
+  // 結末の文
+  x.fillStyle="#2b2320"; x.font=F(800,38); const L=wrapJa(x,txt.replace(/^バチーン！ /,""),W-96).slice(0,3); L.forEach((l,i)=>x.fillText(l,48,gy+80+62+i*50));
+  // 点数とランク
+  const by=H-110; x.fillStyle="#2b2320"; x.fillRect(0,by,W,110);
+  x.textBaseline="middle"; x.font=F(900,46); x.fillStyle="#fff"; x.textAlign="left";
+  if(sc!=="") x.fillText(`スッキリ ${sc}点`,48,by+56);
+  x.fillStyle="#f2b632"; x.textAlign="right"; x.font=F(900,kind==="stage"?72:52); x.fillText(kind==="stage"?rk+"ランク":"",W-48,by+56); if(kind==="job"){ x.fillStyle="#fff"; x.font=F(900,40); x.textAlign="left"; x.fillText(`${JOB.name}編 5件を終えた`,48,by+56) }
+  if(rare){ x.textAlign="right"; x.font=F(900,38); const rt="★ 珍事「"+rare+"」"; const rw=x.measureText(rt).width+40; x.fillStyle="#f2b632"; rr(x,W-48-rw,142,rw,58,29); x.fill(); x.fillStyle="#2b2320"; x.fillText(rt,W-68,172) }
+  x.font=F(800,26); x.fillStyle="#7a6a60"; x.textAlign="right"; x.textBaseline="middle"; x.fillText("砂漠工房　無料・ブラウザですぐ遊べる",W-48,gy+40);
+  return c }
+function cardLine(kind){ if(kind==="job"){ const e=JOB.endings[RUN.jobKey]; return `【#${TAG}】${JOB.name}編の結末\n「${e.title}」　${RUN.ranks.join("")}${RUN.far?`　最長ビンタ${RUN.far.toFixed(1)}m`:""}\n` }
+  const r=K.res; let line; if(K.rare) line=K.rare.short; else if(r.route==="slap"&&!K.weak) line=`ビンタで${K.st.w}が${K.dist.toFixed(1)}m吹っ飛んだ`; else if(r.route==="ronpa") line=`${K.turn+1}ターンで${K.st.w}を完全論破`; else line=ENDNAME[r.route];
+  return `【#${TAG}】${JOB.name}編「${K.st.title}」\n${line}　${r.sc}点 ${r.rk}ランク\n` }
+async function shareCard(kind){
+  if(kind==="stage"&&!(K&&K.res)) return; if(kind==="job"&&!RUN) return;
+  const c=cardCanvas(kind), text=cardLine(kind)+GAME_URL;
+  const blob=await new Promise(r=>c.toBlob(r,"image/png"));
+  try{ const files=[new File([blob],"shigoto-sukkiri.png",{type:"image/png"})];
+    if(navigator.canShare&&navigator.canShare({files})){ await navigator.share({files,text}); return } }
+  catch(e){ if(e&&e.name==="AbortError") return }
+  // 共有シートが使えない（PC・アプリ内ブラウザなど）：画像を見せて保存してもらう
+  const url=c.toDataURL("image/png"); $("#cardImg").src=url; $("#cardDl").href=url;
+  $("#cardText").onclick=()=>openX(cardLine(kind)); $("#cardBox").classList.add("on") }
+function openX(t){ window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(t)+"&url="+encodeURIComponent(GAME_URL),"_blank","noopener") }
+function updColl(){ let n=0,tot=0; JOBS.filter(j=>j.ready).forEach(j=>{ j.stages.forEach(s=>{tot+=5; const r=save.d.st[s.id]; if(r) n+=r.ends.filter(e=>e!=="pech").length}); tot+=5; n+=(save.d.je[j.id]||[]).length });
+  tot+=Object.keys(RARES).length; n+=save.d.rr.length; $("#collCount").textContent=`${n} / ${tot}` }
+let prevScr="title";
+function openColl(){ let h=""; JOBS.filter(j=>j.ready).forEach(j=>{ h+=`<h2 class="sec">${j.em} ${j.name}編</h2>`;
+   j.stages.forEach(s=>{ const r=save.d.st[s.id]||{ends:[]}; h+=`<div class="ci"><b>${s.title}</b>　`+["ronpa","slap","oku","draw","calm"].map(k=>r.ends.includes(k)?`<span>${ENDNAME[k]}</span>`:`<span style="color:#c9bdb0">？？？</span>`).join("・")+`</div>` });
+   h+=`<div class="ci"><b>職場の結末</b>　`+Object.keys(j.endings).map(k=>(save.d.je[j.id]||[]).includes(k)?j.endings[k].title:`<span style="color:#c9bdb0">？？？</span>`).join("・")+`</div>` });
+  h+=`<h2 class="sec">珍事</h2>`+Object.values(RARES).map(r=>save.d.rr.includes(r.id)?`<div class="ci"><b>${r.title}</b>（${r.lv}）<br>${fill(r.text,{who:"相手"})}</div>`:`<div class="ci no"><b>？？？</b>（${r.lv}）</div>`).join("");
+  $("#collList").innerHTML=h; show("coll") }
+document.addEventListener("click",e=>{const a=e.target.closest("[data-act]"); if(!a) return; const act=a.dataset.act; SFX.tap();
+  if(act==="ask") openX(`#${TAG} 次はこの職場で\n職種：\n不満：\n`);
+  else if(act==="jobs") openJobs(); else if(act==="title"){updColl();show("title")}
+  else if(act==="coll"){prevScr=document.querySelector(".screen.on").id; openColl()} else if(act==="back") show(prevScr)
+  else if(act==="help") openHelp(0)
+  else if(act==="shareImg") shareCard("stage"); else if(act==="shareJobImg") shareCard("job"); else if(act==="cardClose") $("#cardBox").classList.remove("on");
+  else if(act==="share") shareStage(); else if(act==="shareJob") shareJob();
+  else if(act==="rareClose"){ $("#rare").classList.remove("on"); const cb=rareCb; rareCb=null; cb&&cb() }
+  else if(act==="sound"){ soundOn=!soundOn; a.textContent=soundOn?"🔊 音あり":"🔇 音なし" } });
+/* タイトルの絵 */
+(function(){const c=$("#titleCv"),x=c.getContext("2d");function f(){ if($("#title").classList.contains("on")){ const t=performance.now()/1000;
+  x.clearRect(0,0,600,380); x.fillStyle="#e8d6bb"; x.fillRect(0,320,600,60); const ph=t%2.6;
+  const hit=ph>1.2; drawPicto(x,190,320,170,hit?"slap":(ph>.9?"windup":"idle"),t,"#2c3e66",{face:1,apron:"#3f9a6b"});
+  if(!hit){ drawPicto(x,400,320,170,"point",t,"#e0603f",{face:-1,mark:"anger",item:"basket"}); if(ph<.9){ x.save(); x.font="900 30px sans-serif"; x.fillStyle="#e2553f"; const k=(ph%0.9)/0.9; rr(x,360-k*170,120+Math.sin(k*3.14)*-40,110,44,14); x.fill(); x.fillStyle="#fff"; x.textAlign="center"; x.textBaseline="middle"; x.fillText("詐欺よ!",415-k*170,142+Math.sin(k*3.14)*-40); x.restore() } }
+  else { const k=(ph-1.2)*1.5; drawPicto(x,400+k*300,320-Math.sin(Math.min(1,k)*Math.PI)*170-k*40,170,"flail",t,"#e0603f",{face:-1,rot:k*9});
+    if(ph<1.5){x.font="900 58px sans-serif";x.textAlign="center";x.lineWidth=10;x.strokeStyle="#2b2320";x.strokeText("バチーン!!",320,90);x.fillStyle="#fff";x.fillText("バチーン!!",320,90)} } }
+  requestAnimationFrame(f)} f()})();
+updColl();
+</script>
+</body>
+</html>
